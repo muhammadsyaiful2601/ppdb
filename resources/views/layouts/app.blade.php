@@ -255,15 +255,13 @@
 
 
 
-                        @endif
-
                         <div class="sidebar-bottom">
-                            @if (auth()->user()->isAdmin())
-                                <a href="{{ route('admin.profil.show') }}" class="sidebar-profile-btn">
-                                @elseif(auth()->user()->isKepalaSekolah())
-                                    <a href="{{ route('kepala_sekolah.dashboard') }}" class="sidebar-profile-btn">
-                                    @else
-                                        <a href="{{ route('user.profil.show') }}" class="sidebar-profile-btn">
+                            @if ($isAdmin)
+                                <a href="{{ route('admin.profil.show') }}" class="block w-full">
+                            @elseif ($isKepala)
+                                <a href="{{ route('kepala_sekolah.dashboard') }}" class="block w-full">
+                            @else
+                                <a href="{{ route('user.profil.show') }}" class="block w-full">
                             @endif
 
                             <div class="sidebar-avatar">
@@ -312,7 +310,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
-                        {{ session() }}
+                        {{ session($type) }}
                         <button type="button" class="ml-auto text-slate-400 hover:text-slate-600 transition-colors">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
