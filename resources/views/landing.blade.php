@@ -33,7 +33,7 @@
 <style>
     /* ===== VARIABEL WARNA ===== */
     :root {
-        --primary: #1a6b3a;
+        --primary: #fb0000;
         --primary-dark: #1a6b3a;
         --secondary: #148f77;
         --accent: #f39c12;
