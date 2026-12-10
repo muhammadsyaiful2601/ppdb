@@ -56,9 +56,7 @@ class HasilSeleksiController extends Controller
 
         // Jika lulus → buat record DaftarUlang dengan link WA
         if ($request->keputusan === 'lulus') {
-            $pengaturan = PengaturanSpmb::aktif()
-                ->where('jenjang', $pendaftaran->jenjang)
-                ->first();
+            $pengaturan = PengaturanSpmb::terbaruPerJenjang()->get($pendaftaran->jenjang);
 
             DaftarUlang::updateOrCreate(
                 ['pendaftaran_id' => $pendaftaran->id],

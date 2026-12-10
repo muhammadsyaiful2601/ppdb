@@ -2,236 +2,420 @@
 @section('title', 'Dashboard')
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h4 class="mb-0">👋 Selamat Datang, {{ auth()->user()->name }}!</h4>
-            <small class="text-muted">Dashboard PPDB SD IT NURUL UMMAH TIGO JANGKO</small>
+    {{-- ══════════════════════════════
+         PAGE HEADER
+    ══════════════════════════════ --}}
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div class="min-w-0">
+            <h1 class="text-2xl font-bold text-slate-900 break-words">
+                Selamat Datang, {{ auth()->user()->name }}
+            </h1>
+            <p class="text-sm text-slate-500 mt-1">
+                Dashboard PPDB SD IT Nurul Ummah Tigo Jangko &bull; Tahun Ajaran
+                {{ date('Y') }}/{{ date('Y') + 1 }}
+            </p>
         </div>
-        <a href="{{ route('user.pendaftaran.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-circle me-1"></i> Daftar Sekarang
+        <a href="{{ route('user.pendaftaran.create') }}"
+           class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2.5 rounded-lg text-sm shadow-xs transition shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14"></path>
+                <path d="M5 12h14"></path>
+            </svg>
+            Daftar Sekarang
         </a>
     </div>
 
-    {{-- Notifikasi Terbaru --}}
+    {{-- ══════════════════════════════
+         NOTIFIKASI TERBARU
+    ══════════════════════════════ --}}
     @if ($notifikasiTerbaru->count() > 0 && $notifTidakTerbaca > 0)
-        <div class="alert alert-warning d-flex align-items-center" role="alert">
-            <i class="bi bi-bell-fill me-2"></i>
-            Anda memiliki <strong class="mx-1">{{ $notifTidakTerbaca }}</strong> notifikasi baru.
-            <a href="{{ route('user.notifikasi.index') }}" class="ms-2 btn btn-sm btn-warning">Lihat</a>
+        <div class="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 flex flex-wrap items-center gap-3 shadow-xs"
+             role="alert">
+            <span class="w-9 h-9 rounded-lg bg-amber-100 border border-amber-200 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+                    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+                </svg>
+            </span>
+            <p class="text-sm text-amber-800 flex-1 min-w-0">
+                Anda memiliki <strong class="font-semibold">{{ $notifTidakTerbaca }}</strong> notifikasi baru.
+            </p>
+            <a href="{{ route('user.notifikasi.index') }}"
+               class="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shrink-0">
+                Lihat
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6"></path>
+                </svg>
+            </a>
         </div>
     @endif
 
-    {{-- Kartu Pendaftaran --}}
     @if ($pendaftarans->isEmpty())
-        <div class="card">
-            <div class="card-body text-center py-5">
-                <i class="bi bi-file-earmark-plus" style="font-size:3rem;color:#ccc"></i>
-                <h5 class="mt-3 text-muted">Belum Ada Pendaftaran</h5>
-                <p class="text-muted">Klik tombol "Daftar Sekarang" untuk memulai proses pendaftaran.</p>
-                <a href="{{ route('user.pendaftaran.create') }}" class="btn btn-primary">
-                    <i class="bi bi-plus-circle me-1"></i> Mulai Pendaftaran
-                </a>
+        {{-- ══════════════════════════════
+             EMPTY STATE
+        ══════════════════════════════ --}}
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-12 text-center flex flex-col items-center justify-center">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center mb-5">
+                <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <path d="M14 2v6h6"></path>
+                    <path d="M12 18v-6"></path>
+                    <path d="M9 15h6"></path>
+                </svg>
             </div>
+            <h2 class="text-lg font-bold text-slate-900">Belum Ada Pendaftaran</h2>
+            <p class="text-sm text-slate-500 max-w-md mt-1.5 mb-6">
+                Lengkapi formulir pendaftaran calon peserta didik baru secara online untuk memulai proses seleksi PPDB.
+            </p>
+            <a href="{{ route('user.pendaftaran.create') }}"
+               class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl text-sm shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 5v14"></path>
+                    <path d="M5 12h14"></path>
+                </svg>
+                Mulai Pendaftaran
+            </a>
         </div>
     @else
-        @foreach ($pendaftarans as $pdft)
-        @php
-            // ── Ambil link WA ──
-            $linkWaUmum = \App\Models\PengaturanUmum::getValue('link_wa_umum');
-            $linkWaJenjang = \App\Models\PengaturanSpmb::where('jenjang', $pdft->jenjang)
-                ->value('link_grup_wa');
+        {{-- ══════════════════════════════
+             KARTU RINGKASAN PENDAFTARAN
+        ══════════════════════════════ --}}
+        <div class="space-y-4">
+            @foreach ($pendaftarans as $pdft)
+                @php
+                    // ── Ambil link WA ──
+                    $linkWaUmum = \App\Models\PengaturanUmum::getValue('link_wa_umum');
+                    $linkWaJenjang = \App\Models\PengaturanSpmb::where('jenjang', $pdft->jenjang)
+                        ->value('link_grup_wa');
 
-            // ── Status tiap langkah ──
-            $s2_done  = $pdft->pembayaran?->status_verifikasi === 'diterima';
-            $s5_lulus = $pdft->status === 'lulus';
-        @endphp
-            <div class="card mb-3">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="badge bg-light text-dark me-2">{{ $pdft->jenjang }}</span>
-                        <strong>{{ $pdft->nama_siswa }}</strong>
-                        <small class="ms-2 opacity-75">#{{ $pdft->nomor_pendaftaran }}</small>
-                    </div>
-                    <span class="badge" style="
-                        padding: 6px 14px;
-                        border-radius: 50px;
-                        font-weight: 500;
-                        font-size: 0.75rem;
-                        @if($pdft->status === 'draft')
-                            background: #fff5f5; color: #38a169; border: 1px solid #107f13;
-                        @elseif($pdft->status === 'submitted' || $pdft->status === 'review')
-                            background: #f0fff4; color: #38a169; border: 1px solid #9ae6b4;
-                        @elseif($pdft->status === 'lulus')
-                            background: #e6fffa; color: #2c7a7b; border: 1px solid #b2f5ea;
-                        @else
-                            background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0;
-                        @endif
-                    ">
-                        {{ $pdft->labelStatus() }}
-                    </span>
-                </div>
+                    // ── Status tiap langkah ──
+                    $s1_done  = $pdft->status !== 'draft';
+                    $s2_done  = $pdft->pembayaran?->status_verifikasi === 'diterima';
+                    $s2_wait  = $pdft->pembayaran?->status_verifikasi === 'menunggu';
+                    $s2_tolak = $pdft->pembayaran?->status_verifikasi === 'ditolak';
+                    $adaHasil = in_array($pdft->status, ['lulus', 'tidak_lulus']);
+                    $s5_lulus = $pdft->status === 'lulus';
 
-                <div class="card-body">
-                    {{-- Progress Steps --}}
-                    <div class="row text-center mb-3">
-                        @php
-                            $steps = [
-                                ['icon' => 'file-text',      'label' => 'Formulir',   'done' => $pdft->status !== 'draft'],
-                                ['icon' => 'credit-card',    'label' => 'Pembayaran', 'done' => $pdft->pembayaran?->status_verifikasi === 'diterima'],
-                            ];
-                            $steps[] = ['icon' => 'trophy', 'label' => 'Hasil', 'done' => in_array($pdft->status, ['lulus','tidak_lulus'])];
-                        @endphp
+                    // ── Badge status seleksi ──
+                    $statusBadge = match ($pdft->status) {
+                        'draft'        => ['label' => 'Draft', 'class' => 'bg-slate-100 text-slate-600 border-slate-200'],
+                        'submitted'    => ['label' => 'Terkirim', 'class' => 'bg-sky-50 text-sky-700 border-sky-200'],
+                        'review'       => ['label' => 'Sedang Diverifikasi', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
+                        'lulus'        => ['label' => 'Lulus', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
+                        'tidak_lulus'  => ['label' => 'Tidak Lulus', 'class' => 'bg-rose-50 text-rose-700 border-rose-200'],
+                        default        => ['label' => ucfirst($pdft->status), 'class' => 'bg-slate-100 text-slate-600 border-slate-200'],
+                    };
 
-                        @foreach ($steps as $i => $step)
-                            <div class="col">
-                                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-1"
-                                    style="width:40px;height:40px;
-                                           background:{{ $step['done'] ? '#1a6b3a' : '#e9ecef' }};
-                                           color:{{ $step['done'] ? '#fff' : '#6c757d' }}">
-                                    <i class="bi bi-{{ $step['icon'] }}"></i>
-                                </div>
-                                <div style="font-size:.75rem;color:{{ $step['done'] ? '#1a6b3a' : '#6c757d' }}">
-                                    {{ $step['label'] }}
-                                    @if($step['done'])<i class="bi bi-check-circle-fill"></i>@endif
-                                </div>
+                    // ── Badge status pembayaran ──
+                    if ($s2_done) {
+                        $bayarBadge = ['label' => 'Pembayaran Diterima', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200', 'dot' => 'bg-emerald-500'];
+                    } elseif ($s2_wait) {
+                        $bayarBadge = ['label' => 'Menunggu Verifikasi', 'class' => 'bg-amber-50 text-amber-700 border-amber-200', 'dot' => 'bg-amber-500'];
+                    } elseif ($s2_tolak) {
+                        $bayarBadge = ['label' => 'Pembayaran Ditolak', 'class' => 'bg-rose-50 text-rose-700 border-rose-200', 'dot' => 'bg-rose-500'];
+                    } else {
+                        $bayarBadge = ['label' => 'Belum Upload', 'class' => 'bg-slate-100 text-slate-600 border-slate-200', 'dot' => 'bg-slate-400'];
+                    }
+
+                    // ── State stepper ──
+                    $stateFormulir = $s1_done ? 'done' : 'current';
+
+                    if ($s2_done) {
+                        $stateBayar = 'done';
+                    } elseif ($s2_wait) {
+                        $stateBayar = 'waiting';
+                    } elseif ($s2_tolak) {
+                        $stateBayar = 'issue';
+                    } elseif ($pdft->status === 'draft') {
+                        $stateBayar = 'pending';
+                    } else {
+                        $stateBayar = 'current';
+                    }
+
+                    $stateVerifikasi = $adaHasil ? 'done' : (($s2_done && in_array($pdft->status, ['submitted', 'review'])) ? 'current' : 'pending');
+                    $statePengumuman = $adaHasil ? 'done' : 'pending';
+
+                    $notes = [
+                        'formulir' => $s1_done ? 'Terkirim' : 'Belum dikirim',
+                        'bayar' => $s2_done ? 'Diterima' : ($s2_wait ? 'Menunggu...' : ($s2_tolak ? 'Ditolak' : ($pdft->status === 'draft' ? 'Terkunci' : 'Belum upload'))),
+                        'verifikasi' => $adaHasil ? 'Selesai' : (($s2_done && in_array($pdft->status, ['submitted', 'review'])) ? 'Sedang diverifikasi' : 'Menunggu'),
+                        'pengumuman' => $s5_lulus ? 'Lulus' : ($adaHasil ? 'Tidak lulus' : 'Belum tersedia'),
+                    ];
+
+                    $stepStyles = [
+                        'done'    => ['circle' => 'bg-emerald-600 border-emerald-600 text-white', 'label' => 'text-slate-900', 'note' => 'text-emerald-600', 'line' => 'bg-emerald-500'],
+                        'current' => ['circle' => 'bg-white border-emerald-600 text-emerald-600 ring-4 ring-emerald-50', 'label' => 'text-slate-900', 'note' => 'text-emerald-600', 'line' => 'bg-slate-200'],
+                        'waiting' => ['circle' => 'bg-amber-50 border-amber-300 text-amber-600', 'label' => 'text-slate-900', 'note' => 'text-amber-600', 'line' => 'bg-slate-200'],
+                        'issue'   => ['circle' => 'bg-rose-50 border-rose-300 text-rose-600', 'label' => 'text-slate-900', 'note' => 'text-rose-600', 'line' => 'bg-slate-200'],
+                        'pending' => ['circle' => 'bg-slate-50 border-slate-200 text-slate-400', 'label' => 'text-slate-500', 'note' => 'text-slate-400', 'line' => 'bg-slate-200'],
+                    ];
+
+                    $steps = [
+                        [
+                            'name'   => 'Formulir',
+                            'state'  => $stateFormulir,
+                            'note'   => $notes['formulir'],
+                            'svg'    => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M16 13H8"></path><path d="M16 17H8"></path>',
+                        ],
+                        [
+                            'name'   => 'Pembayaran',
+                            'state'  => $stateBayar,
+                            'note'   => $notes['bayar'],
+                            'svg'    => '<rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path>',
+                        ],
+                        [
+                            'name'   => 'Verifikasi',
+                            'state'  => $stateVerifikasi,
+                            'note'   => $notes['verifikasi'],
+                            'svg'    => '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path>',
+                        ],
+                        [
+                            'name'   => 'Pengumuman',
+                            'state'  => $statePengumuman,
+                            'note'   => $notes['pengumuman'],
+                            'svg'    => '<path d="m3 11 18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path>',
+                        ],
+                    ];
+                @endphp
+
+                <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+                    {{-- Header kartu --}}
+                    <div class="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-slate-100 text-slate-600 text-xs font-semibold">
+                                    {{ $pdft->jenjang }}
+                                </span>
+                                <span class="font-mono font-semibold text-xs text-slate-400">
+                                    #{{ $pdft->nomor_pendaftaran }}
+                                </span>
                             </div>
-                        @endforeach
+                            <h2 class="text-lg font-bold text-slate-900 mt-1.5 break-words">
+                                {{ $pdft->nama_siswa }}
+                            </h2>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold {{ $bayarBadge['class'] }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $bayarBadge['dot'] }}"></span>
+                                {{ $bayarBadge['label'] }}
+                            </span>
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full border text-xs font-semibold {{ $statusBadge['class'] }}">
+                                {{ $statusBadge['label'] }}
+                            </span>
+                        </div>
                     </div>
 
-                    {{-- ══════════════════════════════════════════
-                         TOMBOL WHATSAPP
-                         Muncul sesuai tahap yang sudah tercapai
-                    ══════════════════════════════════════════ --}}
-
-                    {{-- Tombol WA UMUM: muncul setelah pembayaran diterima --}}
-                    @if($s2_done && $linkWaUmum)
-                    <div class="mb-2">
-                        <a href="{{ $linkWaUmum }}" target="_blank"
-                           class="btn btn-sm w-100"
-                           style="background:#25D366;color:#fff;border:none;
-                                  border-radius:8px;padding:8px 16px;
-                                  font-weight:600;font-size:.85rem;
-                                  display:flex;align-items:center;justify-content:center;gap:7px">
-                            <i class="bi bi-whatsapp" style="font-size:1rem"></i>
-                            Gabung Grup WA Informasi PPDB
-                            <span style="opacity:.75;font-size:.75rem;font-weight:400">(Semua Jenjang)</span>
-                        </a>
+                    {{-- Progress stepper --}}
+                    <div class="px-5 pt-6 pb-2">
+                        <div class="grid grid-cols-4 gap-1 sm:gap-2">
+                            @foreach ($steps as $i => $step)
+                                @php $st = $stepStyles[$step['state']]; @endphp
+                                <div class="relative flex flex-col items-center text-center">
+                                    @if ($i < count($steps) - 1)
+                                        <span class="hidden sm:block absolute top-5 left-1/2 w-full h-0.5 {{ $st['line'] }}" aria-hidden="true"></span>
+                                    @endif
+                                    <span class="relative z-10 w-10 h-10 rounded-full border-2 flex items-center justify-center {{ $st['circle'] }}">
+                                        @if ($step['state'] === 'done')
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.25"
+                                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="m5 12 5 5L20 7"></path>
+                                            </svg>
+                                        @else
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                {!! $step['svg'] !!}
+                                            </svg>
+                                        @endif
+                                    </span>
+                                    <span class="mt-2 text-[11px] sm:text-xs font-semibold {{ $st['label'] }}">
+                                        {{ $step['name'] }}
+                                    </span>
+                                    <span class="mt-0.5 text-[10px] sm:text-[11px] leading-tight {{ $st['note'] }}">
+                                        {{ $step['note'] }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
+
+                    {{-- Tombol WhatsApp (sesuai tahap) --}}
+                    @if (($s2_done && $linkWaUmum) || ($s5_lulus && $linkWaJenjang))
+                        <div class="px-5 pt-4 space-y-2">
+                            @if ($s2_done && $linkWaUmum)
+                                <a href="{{ $linkWaUmum }}" target="_blank" rel="noopener"
+                                   class="flex items-center justify-center gap-2 w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition">
+                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path>
+                                        <path d="M8 12h.01"></path>
+                                        <path d="M12 12h.01"></path>
+                                        <path d="M16 12h.01"></path>
+                                    </svg>
+                                    Gabung Grup WA Informasi PPDB
+                                    <span class="text-emerald-100 text-xs font-normal">(Semua Jenjang)</span>
+                                </a>
+                            @endif
+
+                            @if ($s5_lulus && $linkWaJenjang)
+                                <a href="{{ $linkWaJenjang }}" target="_blank" rel="noopener"
+                                   class="flex items-center justify-center gap-2 w-full bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition">
+                                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path>
+                                        <path d="M8 12h.01"></path>
+                                        <path d="M12 12h.01"></path>
+                                        <path d="M16 12h.01"></path>
+                                    </svg>
+                                    Gabung Grup WA {{ $pdft->jenjang }}
+                                    <span class="text-teal-100 text-xs font-normal">(Khusus Peserta Lulus)</span>
+                                </a>
+                            @endif
+                        </div>
                     @endif
 
-                    {{-- Tombol WA JENJANG: muncul setelah lulus --}}
-                    @if($s5_lulus && $linkWaJenjang)
-                    <div class="mb-2">
-                        <a href="{{ $linkWaJenjang }}" target="_blank"
-                           class="btn btn-sm w-100"
-                           style="background:#128C7E;color:#fff;border:none;
-                                  border-radius:8px;padding:8px 16px;
-                                  font-weight:600;font-size:.85rem;
-                                  display:flex;align-items:center;justify-content:center;gap:7px">
-                            <i class="bi bi-whatsapp" style="font-size:1rem"></i>
-                            Gabung Grup WA {{ $pdft->jenjang }}
-                            <span style="opacity:.75;font-size:.75rem;font-weight:400">(Khusus Peserta Lulus)</span>
-                        </a>
-                    </div>
-                    @endif
-
-                    {{-- ══════════════════════════════════════════
-                         ACTION BUTTONS
-                    ══════════════════════════════════════════ --}}
-                    <div class="d-flex gap-2 flex-wrap mt-2">
-                        @if($pdft->status === 'draft')
+                    {{-- Tombol aksi --}}
+                    <div class="px-5 py-4 flex flex-wrap gap-2">
+                        @if ($pdft->status === 'draft')
                             <a href="{{ route('user.pendaftaran.edit', $pdft) }}"
-                               class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-pencil me-1"></i> Edit Formulir
+                               class="inline-flex items-center gap-2 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-sm font-medium px-4 py-2.5 rounded-lg transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 20h9"></path>
+                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+                                </svg>
+                                Edit Formulir
                             </a>
-                            <form action="{{ route('user.pendaftaran.submit', $pdft) }}"
-                                  method="POST" class="d-inline">
+                            <form action="{{ route('user.pendaftaran.submit', $pdft) }}" method="POST" class="inline-flex">
                                 @csrf
-                                <button class="btn btn-sm btn-success"
-                                    onclick="return confirm('Kirim pendaftaran? Data tidak bisa diubah setelah dikirim.')">
-                                    <i class="bi bi-send me-1"></i> Kirim Pendaftaran
+                                <button type="submit"
+                                        onclick="return confirm('Kirim pendaftaran? Data tidak bisa diubah setelah dikirim.')"
+                                        class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-xs transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="m22 2-7 20-4-9-9-4Z"></path>
+                                        <path d="M22 2 11 13"></path>
+                                    </svg>
+                                    Kirim Pendaftaran
                                 </button>
                             </form>
                         @endif
 
-                        @if(in_array($pdft->status, ['submitted','review','lulus','tidak_lulus']))
+                        @if (in_array($pdft->status, ['submitted', 'review', 'lulus', 'tidak_lulus']))
                             <a href="{{ route('user.dokumen.show', $pdft) }}"
-                               class="btn btn-sm btn-outline-dark">
-                                <i class="bi bi-folder me-1"></i> Dokumen
+                               class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium px-4 py-2.5 rounded-lg transition">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.75"
+                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path>
+                                </svg>
+                                Dokumen
                             </a>
                             <a href="{{ route('user.pembayaran.show', $pdft) }}"
-                               class="btn btn-sm btn-outline-warning">
-                                <i class="bi bi-credit-card me-1"></i> Bukti Pembayaran
+                               class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium px-4 py-2.5 rounded-lg transition">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.75"
+                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                                    <path d="M2 10h20"></path>
+                                </svg>
+                                Bukti Pembayaran
                             </a>
                         @endif
 
-                        @if(in_array($pdft->status, ['submitted','review','lulus','tidak_lulus']))
+                        @if ($s1_done)
                             <a href="{{ route('user.pendaftaran.status', $pdft) }}"
-                               class="btn btn-sm btn-outline-secondary">
-                                <i class="bi bi-info-circle me-1"></i> Lihat Status
+                               class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-xs transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <path d="M12 11v5"></path>
+                                    <path d="M12 8h.01"></path>
+                                </svg>
+                                Lihat Detail Pendaftaran
                             </a>
                         @endif
 
-                        @if($pdft->status === 'lulus')
+                        @if ($pdft->status === 'lulus')
                             <a href="{{ route('user.daftar_ulang.show', $pdft) }}"
-                               class="btn btn-sm btn-success">
-                                <i class="bi bi-star me-1"></i> Daftar Ulang
+                               class="inline-flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-xs transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"></path>
+                                </svg>
+                                Daftar Ulang
                             </a>
                         @endif
                     </div>
-                </div>
 
-                {{-- Footer: info status singkat --}}
-                <div class="card-footer bg-transparent">
-                    <div class="d-flex flex-wrap gap-3">
-                        <small class="text-muted">
-                            <i class="bi bi-credit-card me-1"></i> Pembayaran:
-                            @if($pdft->pembayaran)
-                                @if($pdft->pembayaran->status_verifikasi === 'diterima')
-                                    <span class="text-success">Diterima ✓</span>
-                                @elseif($pdft->pembayaran->status_verifikasi === 'ditolak')
-                                    <span class="text-danger">Ditolak ✗</span>
+                    {{-- Footer: ringkasan pembayaran & akses WA --}}
+                    <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/60 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500">
+                        <span class="inline-flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                                <path d="M2 10h20"></path>
+                            </svg>
+                            Pembayaran:
+                            @if ($pdft->pembayaran)
+                                @if ($s2_done)
+                                    <span class="font-semibold text-emerald-600">Diterima</span>
+                                @elseif ($s2_tolak)
+                                    <span class="font-semibold text-rose-600">Ditolak</span>
                                 @else
-                                    <span class="text-warning">Menunggu Verifikasi</span>
+                                    <span class="font-semibold text-amber-600">Menunggu Verifikasi</span>
                                 @endif
                             @else
-                                <span class="text-secondary">Belum Upload</span>
+                                <span class="font-semibold text-slate-400">Belum Upload</span>
                             @endif
-                        </small>
+                        </span>
 
-                        {{-- Info WA yang sudah bisa diakses --}}
-                        @if($s2_done)
-                        <small>
-                            <i class="bi bi-whatsapp" style="color:#25D366"></i>
-                            Grup WA Umum:
-                            @if($linkWaUmum)
-                                <a href="{{ $linkWaUmum }}" target="_blank"
-                                   style="color:#25D366;font-weight:600;text-decoration:none">
-                                    Bergabung →
-                                </a>
-                            @else
-                                <span class="text-muted">Belum tersedia</span>
-                            @endif
-                        </small>
+                        @if ($s2_done)
+                            <span class="inline-flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="1.75"
+                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path>
+                                    <path d="M8 12h.01"></path>
+                                    <path d="M12 12h.01"></path>
+                                    <path d="M16 12h.01"></path>
+                                </svg>
+                                Grup WA Umum:
+                                @if ($linkWaUmum)
+                                    <a href="{{ $linkWaUmum }}" target="_blank" rel="noopener"
+                                       class="font-semibold text-emerald-600 hover:text-emerald-700 hover:underline">
+                                        Bergabung &rarr;
+                                    </a>
+                                @else
+                                    <span class="text-slate-400">Belum tersedia</span>
+                                @endif
+                            </span>
                         @endif
 
-                        @if($s5_lulus)
-                        <small>
-                            <i class="bi bi-whatsapp" style="color:#128C7E"></i>
-                            Grup WA {{ $pdft->jenjang }}:
-                            @if($linkWaJenjang)
-                                <a href="{{ $linkWaJenjang }}" target="_blank"
-                                   style="color:#128C7E;font-weight:600;text-decoration:none">
-                                    Bergabung →
-                                </a>
-                            @else
-                                <span class="text-muted">Belum tersedia</span>
-                            @endif
-                        </small>
+                        @if ($s5_lulus)
+                            <span class="inline-flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path>
+                                    <path d="M8 12h.01"></path>
+                                    <path d="M12 12h.01"></path>
+                                    <path d="M16 12h.01"></path>
+                                </svg>
+                                Grup WA {{ $pdft->jenjang }}:
+                                @if ($linkWaJenjang)
+                                    <a href="{{ $linkWaJenjang }}" target="_blank" rel="noopener"
+                                       class="font-semibold text-teal-700 hover:text-teal-800 hover:underline">
+                                        Bergabung &rarr;
+                                    </a>
+                                @else
+                                    <span class="text-slate-400">Belum tersedia</span>
+                                @endif
+                            </span>
                         @endif
                     </div>
                 </div>
-            </div>
-        @endforeach
+            @endforeach
+        </div>
     @endif
 @endsection

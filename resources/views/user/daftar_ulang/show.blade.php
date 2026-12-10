@@ -2,42 +2,52 @@
 @section('title', 'Daftar Ulang')
 
 @section('content')
-<div class="card">
-    <div class="card-header" style="background: linear-gradient(135deg, #1a6b3a, #148f77);">
-        <h5 class="mb-0 text-white">🎉 Selamat! Ananda Diterima di {{ $pendaftaran->jenjang }} SD IT NURUL UMMAH TIGO JANGKO</h5>
-    </div>
-    <div class="card-body">
-        <div class="text-center mb-4">
-            <div style="font-size:4rem">🎊</div>
-            <h4>Alhamdulillah, {{ $pendaftaran->nama_siswa }} Dinyatakan LULUS!</h4>
-            <p class="text-muted">Silakan lakukan daftar ulang untuk mengkonfirmasi keikutsertaan Anda.</p>
+    <div class="mx-auto max-w-3xl overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+        <div class="bg-emerald-700 px-6 py-5 text-white sm:px-8">
+            <p class="text-sm font-medium text-emerald-100">Hasil seleksi</p>
+            <h1 class="mt-1 text-xl font-bold sm:text-2xl">Selamat! Ananda diterima di {{ $pendaftaran->jenjang }}</h1>
+            <p class="mt-1 text-sm text-emerald-100">SD IT Nurul Ummah Tigo Jangko</p>
         </div>
 
-        @if($daftarUlang?->sudah_daftar_ulang)
-            <div class="alert alert-success text-center">
-                ✅ Daftar ulang telah dikonfirmasi pada {{ $daftarUlang->daftar_ulang_at->format('d F Y H:i') }}
+        <div class="p-6 sm:p-8">
+            <div class="mb-6 text-center">
+                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+                    <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                    </svg>
+                </div>
+                <h2 class="mt-4 text-xl font-bold text-slate-900">Alhamdulillah, {{ $pendaftaran->nama_siswa }} dinyatakan lulus!</h2>
+                <p class="mt-2 text-sm text-slate-500">Silakan lakukan daftar ulang untuk mengonfirmasi keikutsertaan Anda.</p>
             </div>
-        @else
-            <form action="{{ route('user.daftar_ulang.konfirmasi', $pendaftaran) }}" method="POST">
-                @csrf
-                <button type="submit" class="btn btn-success btn-lg w-100 mb-3"
+
+            @if($daftarUlang?->sudah_daftar_ulang)
+                <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm text-emerald-800">
+                    Daftar ulang telah dikonfirmasi pada {{ $daftarUlang->daftar_ulang_at->format('d F Y H:i') }}.
+                </div>
+            @else
+                <form action="{{ route('user.daftar_ulang.konfirmasi', $pendaftaran) }}" method="POST" class="mb-4">
+                    @csrf
+                    <button type="submit"
+                        class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
                         onclick="return confirm('Konfirmasi daftar ulang?')">
-                    <i class="bi bi-check-circle me-2"></i> Konfirmasi Daftar Ulang
-                </button>
-            </form>
-        @endif
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
+                        </svg>
+                        Konfirmasi Daftar Ulang
+                    </button>
+                </form>
+            @endif
 
-        {{-- Link Grup WhatsApp --}}
-        @if($daftarUlang?->link_grup_wa)
-        <div class="card bg-success bg-opacity-10 border-success mt-3">
-            <div class="card-body text-center">
-                <h6 class="text-success"><i class="bi bi-whatsapp me-1"></i> Bergabung ke Grup WhatsApp</h6>
-                <a href="{{ $daftarUlang->link_grup_wa }}" target="_blank" class="btn btn-success">
-                    <i class="bi bi-whatsapp me-1"></i> Gabung Grup WA Orang Tua Siswa Baru
-                </a>
-            </div>
+            @if($daftarUlang?->link_grup_wa)
+                <div class="rounded-lg border border-emerald-200 bg-emerald-50/60 p-5 text-center">
+                    <h3 class="font-semibold text-emerald-800">Bergabung ke Grup WhatsApp</h3>
+                    <p class="mt-1 text-sm text-slate-600">Dapatkan informasi untuk orang tua siswa baru melalui grup resmi.</p>
+                    <a href="{{ $daftarUlang->link_grup_wa }}" target="_blank" rel="noopener noreferrer"
+                        class="mt-4 inline-flex items-center justify-center rounded-lg border border-emerald-300 bg-white px-4 py-2.5 text-sm font-medium text-emerald-700 transition-colors hover:bg-emerald-50">
+                        Gabung Grup WA Orang Tua Siswa Baru
+                    </a>
+                </div>
+            @endif
         </div>
-        @endif
     </div>
-</div>
 @endsection

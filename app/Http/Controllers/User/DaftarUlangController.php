@@ -37,6 +37,6 @@ class DaftarUlangController extends Controller
         ]);
 
         return redirect()->route('user.daftar_ulang.show', $pendaftaran)
-            ->with('success', '🎉 Daftar ulang berhasil dikonfirmasi! Selamat bergabung di SD IT Nurul Ummahtigo Jangko!');
+            ->with('success', 'Daftar ulang berhasil dikonfirmasi! Selamat bergabung di SD IT Nurul Ummahtigo Jangko!');
     }
 }

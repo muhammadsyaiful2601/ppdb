@@ -16,7 +16,7 @@ class PendaftaranController extends Controller
     public function index()
     {
         $pendaftarans = Pendaftaran::where('user_id', auth()->id())
-            ->with(['pembayaran', 'hasilSeleksi', 'dokumens'])
+            ->with(['pembayaran', 'hasilSeleksi', 'dokumens', 'daftarUlang'])
             ->latest()
             ->get();
 
@@ -26,7 +26,10 @@ class PendaftaranController extends Controller
     // ── Form pendaftaran baru ──
     public function create()
     {
-        $jenjangAktif = PengaturanSpmb::aktif()->pluck('jenjang')->toArray();
+        $jenjangAktif = PengaturanSpmb::terbaruPerJenjang()
+            ->filter(fn (PengaturanSpmb $pengaturan) => $pengaturan->is_aktif)
+            ->keys()
+            ->all();
 
         if (empty($jenjangAktif)) {
             return redirect()->route('user.dashboard')
@@ -47,11 +50,9 @@ class PendaftaranController extends Controller
     {
         $validated = $this->validatePendaftaran($request);
 
-        $pengaturan = PengaturanSpmb::aktif()
-            ->where('jenjang', $validated['jenjang'])
-            ->first();
+        $pengaturan = PengaturanSpmb::terbaruPerJenjang()->get($validated['jenjang']);
 
-        if (!$pengaturan) {
+        if (!$pengaturan || !$pengaturan->is_aktif) {
             return back()->withInput()->with('error', 'SPMB untuk jenjang ' . $validated['jenjang'] . ' belum dibuka.');
         }
 
@@ -74,7 +75,7 @@ class PendaftaranController extends Controller
         $this->prosesUploadDokumen($request, $pendaftaran);
 
         return redirect()->route('user.pendaftaran.index')
-            ->with('success', '✅ Formulir berhasil disimpan!');
+            ->with('success', 'Formulir berhasil disimpan!');
     }
 
     // ── Edit Form ──
@@ -112,7 +113,7 @@ class PendaftaranController extends Controller
         $pendaftaran->update($this->validatePendaftaran($request, false));
         $this->prosesUploadDokumen($request, $pendaftaran);
 
-        return redirect()->route('user.pendaftaran.index')->with('success', '✅ Data berhasil diperbarui!');
+        return redirect()->route('user.pendaftaran.index')->with('success', 'Data berhasil diperbarui!');
     }
     public function status($id)
 {
@@ -154,7 +155,7 @@ class PendaftaranController extends Controller
             'tipe' => 'info',
         ]);
 
-        return redirect()->route('user.pendaftaran.index')->with('success', '🎉 Pendaftaran berhasil dikirim!');
+        return redirect()->route('user.pendaftaran.index')->with('success', 'Pendaftaran berhasil dikirim!');
     }
 
     // ── Helper Validasi ──

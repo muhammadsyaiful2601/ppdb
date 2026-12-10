@@ -5,8 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk — PPDB SD IT NURUL UMMAH TIGO JANGKO</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <style>
@@ -395,7 +394,7 @@
             {{-- Alert error --}}
             @if ($errors->any())
                 <div class="alert-auth">
-                    <i class="bi bi-exclamation-circle-fill" style="flex-shrink:0;margin-top:1px"></i>
+                    <span aria-hidden="true" style="flex-shrink:0;margin-top:1px">!</span>
                     <div>
                         @foreach ($errors->all() as $error)
                             <div>{{ $error }}</div>
@@ -405,7 +404,7 @@
             @endif
 
             @if (session('status'))
-                <div class="alert alert-success py-2 mb-3" style="font-size:.82rem;border-radius:10px">
+                <div class="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">
                     {{ session('status') }}
                 </div>
             @endif
@@ -415,7 +414,7 @@
 
                 {{-- NIK atau Email --}}
                 <div class="mb-3">
-                    <label class="form-label" for="credential">
+                    <label class="mb-1.5 block text-sm font-medium text-slate-700" for="credential">
                         NIK
                     </label>
                     <input type="text" id="credential" name="credential"
@@ -426,14 +425,14 @@
                     <div id="credentialFeedback" style="font-size:.76rem;margin-top:4px"></div>
 
                     @error('credential')
-                        <div class="invalid-feedback" style="font-size:.78rem">{{ $message }}</div>
+                        <div class="block text-xs text-rose-600">{{ $message }}</div>
                     @enderror
                 </div>
 
                {{-- Password --}}
 <div class="mb-2">
-    <div class="d-flex justify-content-between align-items-center mb-1">
-        <label class="form-label mb-0" for="password">Password</label>
+    <div class="flex items-center justify-between mb-1">
+        <label class="text-sm font-medium text-slate-700" for="password">Password</label>
         @if (Route::has('password.request'))
             <a href="{{ route('password.request') }}" class="forgot-link">
                 Lupa password?
@@ -448,18 +447,21 @@
 
         {{-- Perhatikan penutup tag button di bawah ini, sudah saya perbaiki --}}
         <button type="button" class="toggle-password" onclick="togglePwd('password', this)">
-            <i class="bi bi-eye" id="icon-password"></i>
+            <svg id="icon-password" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+            </svg>
         </button>
     </div>
     @error('password')
-        <div class="invalid-feedback d-block" style="font-size:.78rem">{{ $message }}</div>
+        <div class="block text-xs text-rose-600">{{ $message }}</div>
     @enderror
 </div>
                 {{-- Remember me --}}
                 <div class="mb-4 mt-3">
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="remember" id="remember">
-                        <label class="form-check-label" for="remember" style="font-size:.82rem;color:#6c757d">
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" name="remember" id="remember" class="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                        <label for="remember" style="font-size:.82rem;color:#6c757d">
                             Ingat saya
                         </label>
                     </div>
@@ -467,7 +469,6 @@
 
                 {{-- Submit --}}
                 <button type="submit" class="btn-auth">
-                    <i class="bi bi-box-arrow-in-right"></i>
                     Masuk
                 </button>
 
@@ -484,13 +485,12 @@
     <script>
         function togglePwd(fieldId, btn) {
             const input = document.getElementById(fieldId);
-            const icon = btn.querySelector('i');
             if (input.type === 'password') {
                 input.type = 'text';
-                icon.className = 'bi bi-eye-slash';
+                btn.setAttribute('aria-label', 'Sembunyikan password');
             } else {
                 input.type = 'password';
-                icon.className = 'bi bi-eye';
+                btn.setAttribute('aria-label', 'Tampilkan password');
             }
         }
 
@@ -517,7 +517,7 @@
                     credentialFeedback.innerHTML = `<span style="color:#dc3545">NIK kurang ${16 - jumlah} digit lagi (${jumlah}/16)</span>`;
                     credentialInput.classList.add('is-invalid');
                 } else {
-                    credentialFeedback.innerHTML = `<span style="color:#1a6b3a"><i class="bi bi-check-circle-fill"></i> Format NIK valid (16 digit)</span>`;
+                    credentialFeedback.innerHTML = `<span style="color:#1a6b3a">✓ Format NIK valid (16 digit)</span>`;
                     credentialInput.classList.remove('is-invalid');
                 }
                 return;
@@ -528,7 +528,7 @@
                 credentialFeedback.textContent = '';
                 credentialInput.classList.remove('is-invalid');
             } else if (emailPattern.test(value)) {
-                credentialFeedback.innerHTML = `<span style="color:#1a6b3a"><i class="bi bi-check-circle-fill"></i> Format email valid</span>`;
+                credentialFeedback.innerHTML = `<span style="color:#1a6b3a">✓ Format email valid</span>`;
                 credentialInput.classList.remove('is-invalid');
             } else {
                 credentialFeedback.innerHTML = `<span style="color:#6c757d">Masukkan 16 digit NIK, atau format email yang benar</span>`;

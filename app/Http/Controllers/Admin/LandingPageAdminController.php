@@ -73,7 +73,7 @@ class LandingPageAdminController extends Controller
         LandingPageContent::insert($rows);
         LandingPageContent::hapusCache();
 
-        return back()->with('success', '✅ FAQ berhasil diperbarui!');
+        return back()->with('success', 'FAQ berhasil diperbarui!');
     }
 
     // ── Syarat: simpan syarat per jenjang ──
@@ -109,7 +109,7 @@ class LandingPageAdminController extends Controller
         LandingPageContent::insert($rows);
         LandingPageContent::hapusCache();
 
-        return back()->with('success', '✅ Syarat ' . $request->jenjang . ' berhasil diperbarui!');
+        return back()->with('success', 'Syarat ' . $request->jenjang . ' berhasil diperbarui!');
     }
 
     // ── Jenjang: update field kartu jenjang tertentu ──

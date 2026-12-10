@@ -3,452 +3,324 @@
 
 @push('styles')
 <style>
-/* Timeline */
-.tl-wrap { position: relative; }
-.tl-item { display: flex; margin-bottom: 0; position: relative; }
-.tl-item:not(:last-child) .tl-line {
-    position: absolute;
-    left: 12px; top: 26px;
-    width: 2px;
-    height: calc(100% + 0px);
-    background: #e0e8f0;
-}
-.tl-item.tl-done:not(:last-child) .tl-line { background: #1a6b3a; }
-.tl-item.tl-active:not(:last-child) .tl-line { background: #e0e8f0; }
-
-.tl-circle {
-    width: 26px; height: 26px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: .72rem; font-weight: 700; flex-shrink: 0;
-    position: relative; z-index: 1; margin-top: 2px;
-}
-.tl-circle.done    { background: #1a6b3a; color: #fff; }
-.tl-circle.active  { background: #fff; color: #1a6b3a; border: 2px solid #1a6b3a; }
-.tl-circle.waiting { background: #fff8e1; color: #e67e22; border: 2px solid #f39c12; }
-.tl-circle.locked  { background: #f0f4f8; color: #adb5bd; border: 2px solid #e0e8f0; }
-
-.tl-body { margin-left: 12px; padding-bottom: 18px; flex: 1; }
-.tl-label {
-    font-size: .85rem; font-weight: 600;
-    line-height: 1.3; margin-bottom: 3px;
-}
-.tl-label.done    { color: #1a6b3a; }
-.tl-label.active  { color: #1a6b3a; }
-.tl-label.waiting { color: #e67e22; }
-.tl-label.locked  { color: #adb5bd; }
-.tl-info { font-size: .75rem; color: #6c757d; margin-bottom: 2px; }
-.tl-link { font-size: .75rem; color: #1a6b3a; text-decoration: none; font-weight: 500; }
-.tl-link:hover { text-decoration: underline; }
-
-/* WA Button */
-.btn-wa {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 6px 14px; border-radius: 8px;
-    font-size: .78rem; font-weight: 600;
-    text-decoration: none; border: none;
-    margin-top: 4px;
-}
-.btn-wa-umum   { background: #25D366; color: #fff; }
-.btn-wa-jenjang { background: #128C7E; color: #fff; }
+    .tl-item { display: flex; position: relative; }
+    .tl-line { position: absolute; left: 12px; top: 28px; bottom: 0; width: 2px; background: #e2e8f0; }
+    .tl-item.tl-done:not(:last-child) .tl-line { background: #059669; }
+    .tl-circle {
+        position: relative; z-index: 1; display: flex; width: 26px; height: 26px;
+        flex: 0 0 26px; align-items: center; justify-content: center; margin-top: 2px;
+        border-radius: 9999px; font-size: .72rem; font-weight: 700;
+    }
+    .tl-circle.done { background: #059669; color: white; }
+    .tl-circle.active { border: 2px solid #059669; background: white; color: #047857; }
+    .tl-circle.waiting { border: 2px solid #f59e0b; background: #fffbeb; color: #b45309; }
+    .tl-circle.locked { border: 2px solid #e2e8f0; background: #f8fafc; color: #94a3b8; }
+    .tl-body { flex: 1; margin-left: 12px; padding-bottom: 20px; }
+    .tl-label { margin-bottom: 3px; font-size: .875rem; font-weight: 600; line-height: 1.3; }
+    .tl-label.done, .tl-label.active { color: #047857; }
+    .tl-label.waiting { color: #b45309; }
+    .tl-label.locked { color: #94a3b8; }
 </style>
 @endpush
 
 @section('content')
+    @php
+        $statusBannerClass = match($pendaftaran->status) {
+            'lulus' => 'border-emerald-500 bg-emerald-50',
+            'tidak_lulus' => 'border-rose-500 bg-rose-50',
+            'review' => 'border-amber-500 bg-amber-50',
+            default => 'border-sky-500 bg-sky-50',
+        };
+        $statusTextClass = match($pendaftaran->status) {
+            'lulus' => 'text-emerald-800',
+            'tidak_lulus' => 'text-rose-800',
+            'review' => 'text-amber-800',
+            default => 'text-sky-800',
+        };
+        $pendaftaran->load('dokumens');
+        $kelengkapan = \App\Models\DokumenPendaftaran::cekKelengkapan($pendaftaran);
+    @endphp
 
-{{-- Header --}}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h5 class="mb-0">Status Pendaftaran</h5>
-        <small class="text-muted">
-            {{ $pendaftaran->nama_siswa }} —
-            {{ $pendaftaran->jenjang }}
-            #{{ $pendaftaran->nomor_pendaftaran }}
-        </small>
-    </div>
-    <a href="{{ route('user.pendaftaran.index') }}"
-       class="btn btn-sm btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Kembali
-    </a>
-</div>
-
-{{-- Banner Status Utama --}}
-<div class="card mb-3"
-     style="border-left:5px solid
-     @if($pendaftaran->status==='lulus') #1a6b3a
-     @elseif($pendaftaran->status==='tidak_lulus') #dc3545
-     @elseif($pendaftaran->status==='review') #fd7e14
-     @else #0d6efd @endif">
-    <div class="card-body d-flex align-items-center gap-3">
-        <div style="font-size:2.5rem">
-            @if($pendaftaran->status==='lulus') 🎉
-            @elseif($pendaftaran->status==='tidak_lulus') 📋
-            @elseif($pendaftaran->status==='review') 🔍
-            @elseif($pendaftaran->status==='submitted') ✅
-            @else 📝 @endif
-        </div>
+    <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-            <h5 class="mb-0">{{ $pendaftaran->labelStatus() }}</h5>
-            <p class="text-muted mb-0 small">
-                @if($pendaftaran->status==='draft')
+            <p class="text-sm font-medium text-emerald-700">Pendaftaran Saya</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Status Pendaftaran</h1>
+            <p class="mt-1 text-sm text-slate-500">{{ $pendaftaran->nama_siswa }} <span class="mx-1">·</span> {{ $pendaftaran->jenjang }} <span class="mx-1">·</span> #{{ $pendaftaran->nomor_pendaftaran }}</p>
+        </div>
+        <a href="{{ route('user.pendaftaran.index') }}"
+            class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+            Kembali
+        </a>
+    </div>
+
+    <section class="mb-5 flex flex-col gap-4 rounded-xl border border-slate-200 border-l-4 p-5 shadow-xs sm:flex-row sm:items-center {{ $statusBannerClass }}">
+        <div class="min-w-0 flex-1">
+            <span class="text-xs font-semibold uppercase tracking-wide {{ $statusTextClass }}">Status Pendaftaran</span>
+            <h2 class="mt-1 text-lg font-bold text-slate-900">{{ $pendaftaran->labelStatus() }}</h2>
+            <p class="mt-1 text-sm leading-relaxed text-slate-600">
+                @if($pendaftaran->status === 'draft')
                     Formulir belum dikirim. Segera lengkapi data dan kirim pendaftaran.
-                @elseif($pendaftaran->status==='submitted')
+                @elseif($pendaftaran->status === 'submitted')
                     Formulir dikirim. Selesaikan pembayaran untuk melanjutkan proses seleksi.
-                @elseif($pendaftaran->status==='review')
+                @elseif($pendaftaran->status === 'review')
                     Data sedang diverifikasi panitia PPDB. Mohon tunggu pengumuman.
-                @elseif($pendaftaran->status==='lulus')
+                @elseif($pendaftaran->status === 'lulus')
                     Selamat! Ananda dinyatakan LULUS. Segera konfirmasi daftar ulang dan gabung Grup WA jenjang.
                 @else
                     Mohon maaf, ananda belum berhasil dalam seleksi kali ini. Tetap semangat!
                 @endif
             </p>
         </div>
-        @if($pendaftaran->status==='lulus')
-        <div class="ms-auto">
+        @if($pendaftaran->status === 'lulus')
             <a href="{{ route('user.daftar_ulang.show', $pendaftaran) }}"
-               class="btn btn-success btn-sm">
-                <i class="bi bi-star me-1"></i> Daftar Ulang
+                class="inline-flex shrink-0 items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700">
+                Daftar Ulang
             </a>
-        </div>
         @endif
-    </div>
-</div>
+    </section>
 
-<div class="row">
-
-    {{-- ── Kolom Kiri: Timeline Alur ── --}}
-    <div class="col-md-5 mb-3">
-        <div class="card h-100">
-            <div class="card-header">
-                <h6 class="mb-0">
-                    <i class="bi bi-list-check me-1"></i> Alur Pendaftaran
-                </h6>
+    <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-5">
+        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs xl:col-span-2">
+            <div class="border-b border-slate-100 px-5 py-4">
+                <h2 class="text-base font-semibold text-slate-900">Alur Pendaftaran</h2>
+                <p class="mt-1 text-xs text-slate-500">Pantau tahapan pendaftaran ananda.</p>
             </div>
-            <div class="card-body">
+            <div class="p-5">
                 @php
-                    // ── Status tiap langkah ──
                     $s1_done  = $pendaftaran->status !== 'draft';
                     $s2_done  = $pendaftaran->pembayaran?->status_verifikasi === 'diterima';
                     $s2_wait  = $pendaftaran->pembayaran && $pendaftaran->pembayaran->status_verifikasi === 'menunggu';
-                    $s2_tolak = $pendaftaran->pembayaran?->status_verifikasi === 'ditolak';
                     $s5_done  = in_array($pendaftaran->status, ['lulus','tidak_lulus']);
                     $s5_lulus = $pendaftaran->status === 'lulus';
                     $s6_done  = $pendaftaran->daftarUlang?->sudah_daftar_ulang;
-
-                    // Link WA
-                    $linkWaUmum    = \App\Models\PengaturanUmum::getValue('link_wa_umum');
-                    $linkWaJenjang = \App\Models\PengaturanSpmb::where('jenjang', $pendaftaran->jenjang)
-                                        ->value('link_grup_wa');
-
-                    // ── Susun timeline sesuai jenjang ──
+                    $linkWaUmum = \App\Models\PengaturanUmum::getValue('link_wa_umum');
+                    $linkWaJenjang = \App\Models\PengaturanSpmb::where('jenjang', $pendaftaran->jenjang)->value('link_grup_wa');
 
                     $timeline = [];
-
-                    // Langkah 1: Register & Login
                     $timeline[] = [
-                        'no'     => 1,
-                        'label'  => 'Register & Login',
+                        'no' => 1,
+                        'label' => 'Register & Login',
                         'status' => 'done',
-                        'info'   => 'Akun terdaftar sejak ' . $pendaftaran->created_at->format('d M Y'),
-                        'link'   => null,
-                        'extra'  => null,
+                        'info' => 'Akun terdaftar sejak ' . $pendaftaran->created_at->format('d M Y'),
+                        'link' => null,
+                        'extra' => null,
                     ];
-
-                    // Langkah 2: Isi Formulir
                     $timeline[] = [
-                        'no'     => 2,
-                        'label'  => 'Isi Formulir Pendaftaran',
+                        'no' => 2,
+                        'label' => 'Isi Formulir Pendaftaran',
                         'status' => 'done',
-                        'info'   => 'Formulir sudah diisi pada ' . $pendaftaran->created_at->format('d M Y'),
-                        'link'   => route('user.pendaftaran.edit', $pendaftaran),
-                        'extra'  => null,
+                        'info' => 'Formulir sudah diisi pada ' . $pendaftaran->created_at->format('d M Y'),
+                        'link' => route('user.pendaftaran.edit', $pendaftaran),
+                        'extra' => null,
                     ];
-
-                    // Langkah 3: Kirim Pendaftaran
                     $timeline[] = [
-                        'no'     => 3,
-                        'label'  => 'Kirim Pendaftaran',
+                        'no' => 3,
+                        'label' => 'Kirim Pendaftaran',
                         'status' => $s1_done ? 'done' : 'active',
-                        'info'   => $s1_done ? 'Sudah dikirim ✓' : 'Belum dikirim',
-                        'link'   => !$s1_done ? route('user.pendaftaran.edit', $pendaftaran) : null,
-                        'extra'  => null,
+                        'info' => $s1_done ? 'Sudah dikirim' : 'Belum dikirim',
+                        'link' => !$s1_done ? route('user.pendaftaran.edit', $pendaftaran) : null,
+                        'extra' => null,
                     ];
-
-                    // Langkah 4: Upload Bukti & Grup WA Umum
                     $timeline[] = [
-                        'no'     => 4,
-                        'label'  => 'Upload Bukti & Grup WA Umum',
+                        'no' => 4,
+                        'label' => 'Upload Bukti & Grup WA Umum',
                         'status' => $s2_done ? 'done' : ($s2_wait ? 'waiting' : ($s1_done ? 'active' : 'locked')),
-                        'info'   => !$pendaftaran->pembayaran
+                        'info' => !$pendaftaran->pembayaran
                             ? 'Belum upload bukti pembayaran'
                             : match($pendaftaran->pembayaran->status_verifikasi) {
-                                'diterima' => 'Diterima ✓ — Grup WA Umum tersedia',
-                                'ditolak'  => 'Ditolak — silakan upload ulang',
-                                default    => 'Menunggu verifikasi admin',
+                                'diterima' => 'Diterima — Grup WA Umum tersedia',
+                                'ditolak' => 'Ditolak — silakan upload ulang',
+                                default => 'Menunggu verifikasi admin',
                             },
-                        'link'   => $s1_done ? route('user.pembayaran.show', $pendaftaran) : null,
-                        'extra'  => $s2_done ? 'wa_umum' : null,
+                        'link' => $s1_done ? route('user.pembayaran.show', $pendaftaran) : null,
+                        'extra' => $s2_done ? 'wa_umum' : null,
                     ];
-
-                    // Langkah 5: Pengumuman Hasil
                     $timeline[] = [
-                        'no'     => 5,
-                        'label'  => 'Pengumuman Hasil Seleksi',
+                        'no' => 5,
+                        'label' => 'Pengumuman Hasil Seleksi',
                         'status' => $s5_done ? 'done' : ($s2_done ? 'waiting' : 'locked'),
-                        'info'   => $s5_lulus
-                            ? 'LULUS 🎉'
-                            : ($s5_done ? 'Tidak Lulus' : 'Belum diumumkan'),
-                        'link'   => null,
-                        'extra'  => null,
+                        'info' => $s5_lulus ? 'LULUS' : ($s5_done ? 'Tidak Lulus' : 'Belum diumumkan'),
+                        'link' => null,
+                        'extra' => null,
                     ];
-
-                    // Langkah 6: Daftar Ulang & WA Jenjang
                     $timeline[] = [
-                        'no'     => 6,
-                        'label'  => 'Daftar Ulang & WA Jenjang',
+                        'no' => 6,
+                        'label' => 'Daftar Ulang & WA Jenjang',
                         'status' => $s6_done ? 'done' : ($s5_lulus ? 'active' : 'locked'),
-                        'info'   => !$s5_lulus
-                            ? 'Hanya untuk peserta yang lulus'
-                            : ($s6_done ? 'Sudah konfirmasi ✓' : 'Belum dikonfirmasi'),
-                        'link'   => $s5_lulus ? route('user.daftar_ulang.show', $pendaftaran) : null,
-                        'extra'  => $s5_lulus ? 'wa_jenjang' : null,
+                        'info' => !$s5_lulus ? 'Hanya untuk peserta yang lulus' : ($s6_done ? 'Sudah konfirmasi' : 'Belum dikonfirmasi'),
+                        'link' => $s5_lulus ? route('user.daftar_ulang.show', $pendaftaran) : null,
+                        'extra' => $s5_lulus ? 'wa_jenjang' : null,
                     ];
                 @endphp
 
-                <div class="tl-wrap">
+                <div>
                     @foreach($timeline as $i => $step)
-                    @php
-                        $isLast = $i === count($timeline) - 1;
-                        $sc = $step['status']; // done/active/waiting/locked
-                    @endphp
-                    <div class="tl-item tl-{{ $sc }}">
-                        {{-- Garis vertikal --}}
-                        @if(!$isLast)
-                        <div class="tl-line"></div>
-                        @endif
-
-                        {{-- Lingkaran --}}
-                        <div class="tl-circle {{ $sc }}">
-                            @if($sc === 'done')
-                                <i class="bi bi-check"></i>
-                            @elseif($sc === 'waiting')
-                                <i class="bi bi-hourglass-split" style="font-size:.6rem"></i>
-                            @else
-                                {{ $step['no'] }}
+                        @php
+                            $isLast = $i === count($timeline) - 1;
+                            $sc = $step['status'];
+                        @endphp
+                        <div class="tl-item tl-{{ $sc }}">
+                            @if(!$isLast)
+                                <div class="tl-line"></div>
                             @endif
+                            <div class="tl-circle {{ $sc }}">
+                                @if($sc === 'done')
+                                    <span aria-hidden="true">✓</span>
+                                    <span class="sr-only">Selesai</span>
+                                @elseif($sc === 'waiting')
+                                    <span aria-hidden="true">…</span>
+                                    <span class="sr-only">Menunggu</span>
+                                @else
+                                    {{ $step['no'] }}
+                                @endif
+                            </div>
+                            <div class="tl-body">
+                                <div class="tl-label {{ $sc }}">{{ $step['label'] }}</div>
+                                <p class="text-xs leading-relaxed text-slate-500">{{ $step['info'] }}</p>
+                                @if($step['link'])
+                                    <a href="{{ $step['link'] }}" class="mt-1 inline-flex text-xs font-medium text-emerald-700 hover:text-emerald-800">Lihat langkah <span class="ml-1" aria-hidden="true">→</span></a>
+                                @endif
+
+                                @if($step['extra'] === 'wa_umum' && $linkWaUmum)
+                                    <a href="{{ $linkWaUmum }}" target="_blank" rel="noopener noreferrer"
+                                        class="mt-2 inline-flex items-center rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">
+                                        Gabung Grup WA Umum
+                                    </a>
+                                @elseif($step['extra'] === 'wa_umum' && !$linkWaUmum)
+                                    <p class="mt-1 text-xs text-slate-500">Link WA Umum belum tersedia — hubungi panitia.</p>
+                                @endif
+
+                                @if($step['extra'] === 'wa_jenjang' && $linkWaJenjang)
+                                    <a href="{{ $linkWaJenjang }}" target="_blank" rel="noopener noreferrer"
+                                        class="mt-2 inline-flex items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800">
+                                        Gabung Grup WA {{ $pendaftaran->jenjang }}
+                                    </a>
+                                @elseif($step['extra'] === 'wa_jenjang' && !$linkWaJenjang)
+                                    <p class="mt-1 text-xs text-slate-500">Link WA {{ $pendaftaran->jenjang }} belum tersedia — hubungi panitia.</p>
+                                @endif
+                            </div>
                         </div>
-
-                        {{-- Konten --}}
-                        <div class="tl-body">
-                            <div class="tl-label {{ $sc }}">{{ $step['label'] }}</div>
-                            <div class="tl-info">{{ $step['info'] }}</div>
-
-                            {{-- Link aksi --}}
-                            @if($step['link'])
-                            <a href="{{ $step['link'] }}" class="tl-link">
-                                Klik di sini →
-                            </a>
-                            @endif
-
-                            {{-- Extra: tombol WA --}}
-                            @if($step['extra'] === 'wa_umum' && $linkWaUmum)
-                            <div class="mt-1">
-                                <a href="{{ $linkWaUmum }}" target="_blank" class="btn-wa btn-wa-umum">
-                                    <i class="bi bi-whatsapp"></i>
-                                    Gabung Grup WA Umum
-                                </a>
-                            </div>
-                            @elseif($step['extra'] === 'wa_umum' && !$linkWaUmum)
-                            <div class="tl-info mt-1">
-                                <i class="bi bi-whatsapp"></i>
-                                Link WA Umum belum tersedia — hubungi panitia.
-                            </div>
-                            @endif
-
-                            @if($step['extra'] === 'wa_jenjang' && $linkWaJenjang)
-                            <div class="mt-1">
-                                <a href="{{ $linkWaJenjang }}" target="_blank" class="btn-wa btn-wa-jenjang">
-                                    <i class="bi bi-whatsapp"></i>
-                                    Gabung Grup WA {{ $pendaftaran->jenjang }}
-                                </a>
-                            </div>
-                            @elseif($step['extra'] === 'wa_jenjang' && !$linkWaJenjang)
-                            <div class="tl-info mt-1">
-                                <i class="bi bi-whatsapp"></i>
-                                Link WA {{ $pendaftaran->jenjang }} belum tersedia — hubungi panitia.
-                            </div>
-                            @endif
-                        </div>
-                    </div>
                     @endforeach
                 </div>
-
             </div>
-        </div>
-    </div>
+        </section>
 
-    {{-- ── Kolom Kanan: Data, Dokumen, Hasil ── --}}
-    <div class="col-md-7">
-
-        {{-- Ringkasan Data --}}
-        <div class="card mb-3">
-            <div class="card-header">
-                <h6 class="mb-0"><i class="bi bi-person me-1"></i> Ringkasan Data</h6>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-6">
-                        <p class="mb-1">
-                            <small class="text-muted">Nama Siswa</small><br>
-                            <strong>{{ $pendaftaran->nama_siswa }}</strong>
-                        </p>
-                        <p class="mb-1">
-                            <small class="text-muted">Jenjang</small><br>
-                            <strong>{{ $pendaftaran->jenjang }}</strong>
-                        </p>
-                        <p class="mb-0">
-                            <small class="text-muted">Tanggal Lahir</small><br>
-                            <strong>{{ $pendaftaran->tanggal_lahir->format('d M Y') }}</strong>
-                        </p>
-                    </div>
-                    <div class="col-6">
-                        <p class="mb-1">
-                            <small class="text-muted">Nama Ayah</small><br>
-                            <strong>{{ $pendaftaran->nama_ayah }}</strong>
-                        </p>
-                        <p class="mb-1">
-                            <small class="text-muted">Nama Ibu</small><br>
-                            <strong>{{ $pendaftaran->nama_ibu }}</strong>
-                        </p>
-                        <p class="mb-0">
-                            <small class="text-muted">No. HP Ortu</small><br>
-                            <strong>{{ $pendaftaran->no_hp_ortu }}</strong>
-                        </p>
-                    </div>
+        <div class="space-y-5 xl:col-span-3">
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+                <div class="border-b border-slate-100 px-5 py-4">
+                    <h2 class="text-base font-semibold text-slate-900">Ringkasan Data</h2>
                 </div>
-            </div>
-        </div>
+                <dl class="grid grid-cols-1 gap-x-6 gap-y-4 p-5 sm:grid-cols-2">
+                    <div><dt class="text-xs text-slate-500">Nama Siswa</dt><dd class="mt-1 text-sm font-semibold text-slate-900">{{ $pendaftaran->nama_siswa }}</dd></div>
+                    <div><dt class="text-xs text-slate-500">Jenjang</dt><dd class="mt-1 text-sm font-semibold text-slate-900">{{ $pendaftaran->jenjang }}</dd></div>
+                    <div><dt class="text-xs text-slate-500">Tanggal Lahir</dt><dd class="mt-1 text-sm font-semibold text-slate-900">{{ $pendaftaran->tanggal_lahir->format('d M Y') }}</dd></div>
+                    <div><dt class="text-xs text-slate-500">No. HP Orang Tua</dt><dd class="mt-1 text-sm font-semibold text-slate-900">{{ $pendaftaran->no_hp_ortu }}</dd></div>
+                    <div><dt class="text-xs text-slate-500">Nama Ayah</dt><dd class="mt-1 text-sm font-semibold text-slate-900">{{ $pendaftaran->nama_ayah }}</dd></div>
+                    <div><dt class="text-xs text-slate-500">Nama Ibu</dt><dd class="mt-1 text-sm font-semibold text-slate-900">{{ $pendaftaran->nama_ibu }}</dd></div>
+                </dl>
+            </section>
 
-        {{-- Status Dokumen --}}
-        @php
-            $pendaftaran->load('dokumens');
-            $kelengkapan = \App\Models\DokumenPendaftaran::cekKelengkapan($pendaftaran);
-        @endphp
-        <div class="card mb-3">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h6 class="mb-0"><i class="bi bi-folder me-1"></i> Status Dokumen</h6>
-                <a href="{{ route('user.dokumen.show', $pendaftaran) }}"
-                   class="btn btn-sm btn-outline-primary">
-                    Kelola Dokumen
-                </a>
-            </div>
-            <div class="card-body p-0">
-                @foreach($kelengkapan['detail'] as $key => $item)
-                <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
-                    <span style="font-size:.85rem">
-                        {{ $item['info']['label'] }}
-                        @if($item['info']['opsional'])
-                            <span class="badge bg-secondary" style="font-size:.6rem">Opsional</span>
-                        @endif
-                    </span>
-                    @php $st = $item['status']; @endphp
-                    <span class="badge {{ $st==='diterima'?'bg-success':($st==='ditolak'?'bg-danger':($st==='menunggu'?'bg-warning text-dark':'bg-secondary')) }}">
-                        @if($st==='diterima') ✓ Diterima
-                        @elseif($st==='ditolak') ✗ Ditolak
-                        @elseif($st==='menunggu') ⏳ Menunggu
-                        @else Belum Upload @endif
-                    </span>
-                </div>
-                @endforeach
-            </div>
-        </div>
-
-        {{-- Hasil Seleksi --}}
-        @if($pendaftaran->hasilSeleksi && in_array($pendaftaran->status, ['lulus','tidak_lulus']))
-        <div class="card mb-3"
-             style="border-left:4px solid {{ $pendaftaran->status==='lulus'?'#1a6b3a':'#dc3545' }}">
-            <div class="card-header">
-                <h6 class="mb-0"><i class="bi bi-trophy me-1"></i> Hasil Seleksi</h6>
-            </div>
-            <div class="card-body">
-                <div class="row text-center mb-2">
-                    @if($pendaftaran->hasilSeleksi->nilai_kuis !== null)
-                    <div class="col-4">
-                        <div style="font-size:1.6rem;font-weight:700;color:#1a6b3a">
-                            {{ $pendaftaran->hasilSeleksi->nilai_kuis }}
-                        </div>
-                        <small class="text-muted">Nilai Ujian</small>
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                    <div>
+                        <h2 class="text-base font-semibold text-slate-900">Status Dokumen</h2>
+                        <p class="mt-1 text-xs text-slate-500">{{ $kelengkapan['total_selesai'] }} dari {{ $kelengkapan['total_wajib'] }} dokumen wajib diterima.</p>
                     </div>
-                    @endif
-                    @if($pendaftaran->hasilSeleksi->nilai_wawancara !== null)
-                    <div class="col-4">
-                        <div style="font-size:1.6rem;font-weight:700;color:#1a6b3a">
-                            {{ $pendaftaran->hasilSeleksi->nilai_wawancara }}
-                        </div>
-                        <small class="text-muted">Nilai Wawancara</small>
-                    </div>
-                    @endif
-                    @if($pendaftaran->hasilSeleksi->nilai_akhir !== null)
-                    <div class="col-4">
-                        <div style="font-size:1.6rem;font-weight:700;
-                            color:{{ $pendaftaran->status==='lulus'?'#1a6b3a':'#dc3545' }}">
-                            {{ $pendaftaran->hasilSeleksi->nilai_akhir }}
-                        </div>
-                        <small class="text-muted">Nilai Akhir</small>
-                    </div>
-                    @endif
+                    <a href="{{ route('user.dokumen.show', $pendaftaran) }}"
+                        class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                        Kelola Dokumen
+                    </a>
                 </div>
-                @if($pendaftaran->hasilSeleksi->catatan)
-                <div class="alert {{ $pendaftaran->status==='lulus'?'alert-success':'alert-secondary' }} py-2 mb-0">
-                    <small>
-                        <i class="bi bi-chat-left-text me-1"></i>
-                        <strong>Catatan Panitia:</strong>
-                        {{ $pendaftaran->hasilSeleksi->catatan }}
-                    </small>
-                </div>
-                @endif
-            </div>
-        </div>
-        @endif
-
-        {{-- Notifikasi --}}
-        @if($pendaftaran->notifikasis->count() > 0)
-        <div class="card">
-            <div class="card-header">
-                <h6 class="mb-0"><i class="bi bi-bell me-1"></i> Notifikasi Terkait</h6>
-            </div>
-            <div class="card-body p-0">
-                @foreach($pendaftaran->notifikasis->take(5) as $notif)
-                <div class="p-3 border-bottom {{ !$notif->sudah_dibaca ? 'bg-light' : '' }}">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <div class="fw-semibold" style="font-size:.9rem">
-                                @if(!$notif->sudah_dibaca)
-                                <span class="badge bg-warning text-dark me-1"
-                                      style="font-size:.6rem">BARU</span>
+                <div class="divide-y divide-slate-100">
+                    @foreach($kelengkapan['detail'] as $item)
+                        @php
+                            $st = $item['status'];
+                            $docStatusClass = match($st) {
+                                'diterima' => 'border-emerald-200 bg-emerald-50 text-emerald-700',
+                                'ditolak' => 'border-rose-200 bg-rose-50 text-rose-700',
+                                'menunggu' => 'border-amber-200 bg-amber-50 text-amber-700',
+                                default => 'border-slate-200 bg-slate-50 text-slate-600',
+                            };
+                            $docStatusLabel = match($st) {
+                                'diterima' => 'Diterima',
+                                'ditolak' => 'Ditolak',
+                                'menunggu' => 'Menunggu',
+                                default => 'Belum Upload',
+                            };
+                        @endphp
+                        <div class="flex items-center justify-between gap-3 px-5 py-3">
+                            <span class="text-sm font-medium text-slate-700">
+                                {{ $item['info']['label'] }}
+                                @if($item['info']['opsional'])
+                                    <span class="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">Opsional</span>
                                 @endif
-                                {{ $notif->judul }}
-                            </div>
-                            <div class="text-muted" style="font-size:.82rem">{{ $notif->pesan }}</div>
+                            </span>
+                            <span class="inline-flex shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium {{ $docStatusClass }}">{{ $docStatusLabel }}</span>
                         </div>
-                        <small class="text-muted ms-2 flex-shrink-0">
-                            {{ $notif->created_at->diffForHumans() }}
-                        </small>
-                    </div>
+                    @endforeach
                 </div>
-                @endforeach
-            </div>
-            @if($pendaftaran->notifikasis->count() > 5)
-            <div class="card-footer text-center">
-                <a href="{{ route('user.notifikasi.index') }}"
-                   class="btn btn-sm btn-outline-primary">
-                    Lihat Semua Notifikasi
-                </a>
-            </div>
+            </section>
+
+            @if($pendaftaran->hasilSeleksi && in_array($pendaftaran->status, ['lulus','tidak_lulus']))
+                @php
+                    $hasilClass = $pendaftaran->status === 'lulus' ? 'border-emerald-500' : 'border-rose-500';
+                    $nilaiClass = $pendaftaran->status === 'lulus' ? 'text-emerald-700' : 'text-rose-700';
+                @endphp
+                <section class="overflow-hidden rounded-xl border border-slate-200 border-l-4 bg-white shadow-xs {{ $hasilClass }}">
+                    <div class="border-b border-slate-100 px-5 py-4">
+                        <h2 class="text-base font-semibold text-slate-900">Hasil Seleksi</h2>
+                    </div>
+                    <div class="p-5">
+                        <div class="grid grid-cols-3 gap-3 text-center">
+                            @if($pendaftaran->hasilSeleksi->nilai_kuis !== null)
+                                <div><div class="text-2xl font-bold {{ $nilaiClass }}">{{ $pendaftaran->hasilSeleksi->nilai_kuis }}</div><p class="mt-1 text-xs text-slate-500">Nilai Ujian</p></div>
+                            @endif
+                            @if($pendaftaran->hasilSeleksi->nilai_wawancara !== null)
+                                <div><div class="text-2xl font-bold {{ $nilaiClass }}">{{ $pendaftaran->hasilSeleksi->nilai_wawancara }}</div><p class="mt-1 text-xs text-slate-500">Nilai Wawancara</p></div>
+                            @endif
+                            @if($pendaftaran->hasilSeleksi->nilai_akhir !== null)
+                                <div><div class="text-2xl font-bold {{ $nilaiClass }}">{{ $pendaftaran->hasilSeleksi->nilai_akhir }}</div><p class="mt-1 text-xs text-slate-500">Nilai Akhir</p></div>
+                            @endif
+                        </div>
+                        @if($pendaftaran->hasilSeleksi->catatan)
+                            <p class="mt-4 rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-700">
+                                <span class="font-semibold">Catatan Panitia:</span> {{ $pendaftaran->hasilSeleksi->catatan }}
+                            </p>
+                        @endif
+                    </div>
+                </section>
+            @endif
+
+            @if($pendaftaran->notifikasis->count() > 0)
+                <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+                    <div class="border-b border-slate-100 px-5 py-4">
+                        <h2 class="text-base font-semibold text-slate-900">Notifikasi Terkait</h2>
+                    </div>
+                    <div class="divide-y divide-slate-100">
+                        @foreach($pendaftaran->notifikasis->take(5) as $notif)
+                            <article class="p-4 {{ !$notif->sudah_dibaca ? 'bg-emerald-50/50' : '' }}">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <h3 class="text-sm font-semibold text-slate-900">
+                                            @if(!$notif->sudah_dibaca)
+                                                <span class="mr-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">BARU</span>
+                                            @endif
+                                            {{ $notif->judul }}
+                                        </h3>
+                                        <p class="mt-1 whitespace-pre-line text-sm text-slate-600">{{ $notif->pesan }}</p>
+                                    </div>
+                                    <time class="shrink-0 text-xs text-slate-500">{{ $notif->created_at->diffForHumans() }}</time>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                    @if($pendaftaran->notifikasis->count() > 5)
+                        <div class="border-t border-slate-100 p-4 text-center">
+                            <a href="{{ route('user.notifikasi.index') }}" class="text-sm font-medium text-emerald-700 hover:text-emerald-800">Lihat Semua Notifikasi</a>
+                        </div>
+                    @endif
+                </section>
             @endif
         </div>
-        @endif
-
     </div>
-</div>
-
 @endsection

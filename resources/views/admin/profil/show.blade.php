@@ -1,203 +1,169 @@
-{{-- ============================================================
-     FILE 1: resources/views/admin/profil/show.blade.php
-     Profil Admin — edit nama, email, password
-     ============================================================ --}}
 @extends('layouts.app')
-@section('title', 'Profil Admin')
-
-@push('styles')
-<style>
-.profil-avatar {
-    width: 72px; height: 72px; border-radius: 50%;
-    background: linear-gradient(135deg, #1a6b3a, #148f77);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.8rem; font-weight: 700; color: #fff;
-    flex-shrink: 0;
-}
-.form-label { font-size: .82rem; font-weight: 600; color: #374151; margin-bottom: 5px; }
-.form-control {
-    border: 1.5px solid #e0e8f0; border-radius: 10px;
-    font-size: .88rem; background: #f8fafc;
-    transition: border-color .2s, box-shadow .2s;
-}
-.form-control:focus {
-    border-color: #1a6b3a;
-    box-shadow: 0 0 0 3px rgba(26,107,58,.1);
-    background: #fff;
-}
-.form-control:disabled { background: #f0f4f8; color: #6c757d; }
-.section-card {
-    background: #fff; border: 0.5px solid #e0e8f0;
-    border-radius: 14px; overflow: hidden; margin-bottom: 1rem;
-}
-.section-head {
-    padding: 14px 20px; border-bottom: 1px solid #e0e8f0;
-    background: #f8fafc; display: flex; align-items: center; gap: 8px;
-    font-size: .9rem; font-weight: 600; color: #1a6b3a;
-}
-.section-body { padding: 20px; }
-.btn-simpan {
-    background: #1a6b3a; color: #fff; border: none;
-    border-radius: 10px; padding: 10px 24px;
-    font-size: .88rem; font-weight: 600; font-family: inherit;
-    cursor: pointer; transition: background .2s;
-    display: inline-flex; align-items: center; gap: 7px;
-}
-.btn-simpan:hover { background: #145230; }
-.btn-password {
-    background: #fff3cd; color: #7c5700; border: 1.5px solid #f39c12;
-    border-radius: 10px; padding: 10px 24px;
-    font-size: .88rem; font-weight: 600; font-family: inherit;
-    cursor: pointer; transition: background .2s;
-    display: inline-flex; align-items: center; gap: 7px;
-}
-.btn-password:hover { background: #fef3c7; }
-</style>
-@endpush
+@section('title', 'Profil Saya')
 
 @section('content')
 
-{{-- Header --}}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h5 class="mb-0">
-        <i class="bi bi-person-circle me-2" style="color:#1a6b3a"></i>
-        Profil Saya
-    </h5>
+{{-- ── PAGE HEADER ── --}}
+<div class="mb-6">
+    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Profil Saya</h1>
+    <p class="text-sm text-slate-500 mt-1">Kelola informasi identitas akun dan keamanan kata sandi Anda</p>
 </div>
 
-{{-- Alert (session-based flash sudah ditampilkan otomatis oleh layouts.app) --}}
+<div class="max-w-3xl space-y-6">
 
-<div class="row g-3" style="max-width:700px">
-<div class="col-12">
+    {{-- ══════════════════════════════
+         KARTU 1 — INFORMASI AKUN
+    ══════════════════════════════ --}}
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
 
-    {{-- Card Info Akun --}}
-    <div class="section-card">
-        <div class="section-head">
-            <i class="bi bi-person-fill"></i> Informasi Akun
+        <div class="px-6 py-4 border-b border-slate-100">
+            <h2 class="text-base font-semibold text-slate-900">Informasi Akun</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Perbarui nama dan alamat email akun administrator Anda.</p>
         </div>
-        <div class="section-body">
 
-            {{-- Avatar + Info --}}
-            <div class="d-flex align-items-center gap-3 mb-4 pb-3"
-                 style="border-bottom:1px solid #f0f4f8">
-                <div class="profil-avatar">
+        <div class="p-6">
+
+            {{-- Ringkasan profil --}}
+            <div class="flex items-center gap-4 pb-6 mb-6 border-b border-slate-100">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 font-bold text-2xl flex items-center justify-center shrink-0">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
+
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-lg font-bold text-slate-900 truncate">{{ auth()->user()->name }}</h3>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                                <path d="M9 12l2 2 4-4"></path>
+                            </svg>
+                            Administrator
+                        </span>
+                    </div>
+                    <p class="text-sm text-slate-500 truncate mt-0.5">{{ auth()->user()->email }}</p>
+                </div>
+            </div>
+
+            {{-- Form edit profil --}}
+            <form action="{{ route('admin.profil.update') }}" method="POST" class="space-y-4">
+                @csrf
+                @method('PUT')
+
                 <div>
-                    <div style="font-size:1.1rem;font-weight:600">
-                        {{ auth()->user()->name }}
-                    </div>
-                    <div style="font-size:.82rem;color:#6c757d">
-                        {{ auth()->user()->email }}
-                    </div>
-                    <span class="badge mt-1"
-                          style="background:#e8f5ee;color:#1a6b3a;font-size:.72rem">
-                        <i class="bi bi-shield-check me-1"></i>
-                        Administrator
-                    </span>
-                </div>
-            </div>
-
-            {{-- Form Edit Profil --}}
-            <form action="{{ route('admin.profil.update') }}" method="POST">
-                @csrf
-                @method('PUT')
-
-                <div class="row g-3">
-                    <div class="col-12">
-                        <label class="form-label">Nama Lengkap</label>
-                        <input type="text" name="name"
-                               class="form-control @error('name') is-invalid @enderror"
-                               value="{{ old('name', auth()->user()->name) }}" required>
-                        @error('name')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="col-12">
-                        <label class="form-label">Alamat Email</label>
-                        <input type="email" name="email"
-                               class="form-control @error('email') is-invalid @enderror"
-                               value="{{ old('email', auth()->user()->email) }}" required>
-                        @error('email')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="col-12">
-                        <label class="form-label">Role</label>
-                        <input type="text" class="form-control" value="Administrator" disabled>
-                        <div style="font-size:.75rem;color:#9ca3af;margin-top:4px">
-                            Role tidak dapat diubah dari halaman ini.
-                        </div>
-                    </div>
+                    <label for="name" class="block text-sm font-medium text-slate-700 mb-1.5">Nama Lengkap</label>
+                    <input type="text" id="name" name="name"
+                           value="{{ old('name', auth()->user()->name) }}" required
+                           class="w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 bg-white placeholder:text-slate-400 outline-none transition focus:ring-2 @error('name') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20 @enderror">
+                    @error('name')
+                        <p class="text-xs text-rose-600 mt-1.5">{{ $message }}</p>
+                    @enderror
                 </div>
 
-                <div class="d-flex justify-content-end mt-4">
-                    <button type="submit" class="btn-simpan">
-                        <i class="bi bi-save"></i> Simpan Perubahan
+                <div>
+                    <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">Alamat Email</label>
+                    <input type="email" id="email" name="email"
+                           value="{{ old('email', auth()->user()->email) }}" required
+                           class="w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 bg-white placeholder:text-slate-400 outline-none transition focus:ring-2 @error('email') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20 @enderror">
+                    @error('email')
+                        <p class="text-xs text-rose-600 mt-1.5">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="role" class="block text-sm font-medium text-slate-700 mb-1.5">Role</label>
+                    <input type="text" id="role" value="Administrator" disabled
+                           class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm bg-slate-50 text-slate-500 cursor-not-allowed">
+                    <p class="text-xs text-slate-400 mt-1">Role tidak dapat diubah dari halaman ini.</p>
+                </div>
+
+                <div class="flex justify-end pt-2">
+                    <button type="submit"
+                            class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-5 py-2.5 rounded-lg text-sm shadow-xs transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                            <polyline points="7 3 7 8 15 8"></polyline>
+                        </svg>
+                        Simpan Perubahan
                     </button>
                 </div>
             </form>
+
         </div>
     </div>
 
-    {{-- Card Ganti Password --}}
-    <div class="section-card">
-        <div class="section-head" style="color:#7c5700">
-            <i class="bi bi-shield-lock"></i> Ganti Password
-        </div>
-        <div class="section-body">
+    {{-- ══════════════════════════════
+         KARTU 2 — KEAMANAN & PASSWORD
+    ══════════════════════════════ --}}
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
 
-            <div class="alert py-2 mb-3"
-                 style="background:#fff8e1;border:1px solid #f39c12;border-radius:8px;font-size:.82rem;color:#7c5700">
-                <i class="bi bi-info-circle me-1"></i>
-                Gunakan password yang kuat dan tidak mudah ditebak. Minimal 8 karakter.
+        <div class="px-6 py-4 border-b border-slate-100">
+            <h2 class="text-base font-semibold text-slate-900">Keamanan &amp; Password</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Ganti kata sandi akun Anda secara berkala.</p>
+        </div>
+
+        <div class="p-6">
+
+            {{-- Callout info --}}
+            <div class="flex items-center gap-3 p-3.5 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-800 text-xs mb-5">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span>Gunakan password yang kuat dan tidak mudah ditebak. Minimal 8 karakter.</span>
             </div>
 
-            <form action="{{ route('admin.profil.password') }}" method="POST">
+            <form action="{{ route('admin.profil.password') }}" method="POST" class="space-y-4">
                 @csrf
                 @method('PUT')
 
-                <div class="row g-3">
-                    <div class="col-12">
-                        <label class="form-label">Password Lama</label>
-                        <input type="password" name="password_lama"
-                               class="form-control @error('password_lama') is-invalid @enderror"
-                               placeholder="Masukkan password saat ini" required>
-                        @error('password_lama')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
+                <div>
+                    <label for="password_lama" class="block text-sm font-medium text-slate-700 mb-1.5">Password Lama</label>
+                    <input type="password" id="password_lama" name="password_lama"
+                           placeholder="Masukkan password saat ini" required
+                           class="w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 bg-white placeholder:text-slate-400 outline-none transition focus:ring-2 @error('password_lama') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20 @enderror">
+                    @error('password_lama')
+                        <p class="text-xs text-rose-600 mt-1.5">{{ $message }}</p>
+                    @enderror
+                </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">Password Baru</label>
-                        <input type="password" name="password"
-                               class="form-control @error('password') is-invalid @enderror"
-                               placeholder="Min. 8 karakter" required>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-slate-700 mb-1.5">Password Baru</label>
+                        <input type="password" id="password" name="password"
+                               placeholder="Min. 8 karakter" required
+                               class="w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 bg-white placeholder:text-slate-400 outline-none transition focus:ring-2 @error('password') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20 @enderror">
                         @error('password')
-                        <div class="invalid-feedback">{{ $message }}</div>
+                            <p class="text-xs text-rose-600 mt-1.5">{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label">Konfirmasi Password Baru</label>
-                        <input type="password" name="password_confirmation"
-                               class="form-control"
-                               placeholder="Ulangi password baru" required>
+                    <div>
+                        <label for="password_confirmation" class="block text-sm font-medium text-slate-700 mb-1.5">Konfirmasi Password Baru</label>
+                        <input type="password" id="password_confirmation" name="password_confirmation"
+                               placeholder="Ulangi password baru" required
+                               class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 bg-white placeholder:text-slate-400 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
                     </div>
                 </div>
 
-                <div class="d-flex justify-content-end mt-4">
-                    <button type="submit" class="btn-password">
-                        <i class="bi bi-key"></i> Perbarui Password
+                <div class="flex justify-end pt-2">
+                    <button type="submit"
+                            class="inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-medium px-5 py-2.5 rounded-lg text-sm shadow-xs transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+                        </svg>
+                        Perbarui Password
                     </button>
                 </div>
             </form>
+
         </div>
     </div>
 
-</div>
 </div>
 
 @endsection

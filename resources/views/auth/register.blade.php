@@ -5,8 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Akun — PPDB SD IT NURUL UMMAH TIGO JANGKO</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <style>
@@ -438,7 +437,7 @@
             {{-- Alert error --}}
             @if ($errors->any())
                 <div class="alert-auth">
-                    <i class="bi bi-exclamation-circle-fill" style="flex-shrink:0;margin-top:1px"></i>
+                    <span aria-hidden="true" style="flex-shrink:0;margin-top:1px">!</span>
                     <div>
                         @foreach ($errors->all() as $error)
                             <div>{{ $error }}</div>
@@ -452,26 +451,25 @@
 
                 {{-- ── Data Akun ── --}}
                 <div class="form-section-label">
-                    <i class="bi bi-person-fill" style="font-size:.8rem"></i>
                     Data Akun
                 </div>
 
-                <div class="row g-3 mb-3">
-                    <div class="col-12">
-                        <label class="form-label" for="name">
-                            Nama Lengkap <span class="text-danger">*</span>
+                <div class="grid grid-cols-1 gap-3 mb-3 md:grid-cols-12">
+                    <div class="md:col-span-12">
+                        <label class="mb-1.5 block text-sm font-medium text-slate-700" for="name">
+                            Nama Lengkap <span class="text-rose-600">*</span>
                         </label>
                         <input type="text" id="name" name="name"
                             class="form-control @error('name') is-invalid @enderror" value="{{ old('name') }}"
                             placeholder="Nama orang tua / wali" autocomplete="name" autofocus required>
                         @error('name')
-                            <div class="invalid-feedback" style="font-size:.78rem">{{ $message }}</div>
+                            <div class="block text-xs text-rose-600">{{ $message }}</div>
                         @enderror
                     </div>
 
                     {{-- Kolom NIK di Register --}}
-                    <div class="mb-3">
-                        <label class="form-label">NIK Pendaftar (16 Digit)</label>
+                    <div class="mb-3 md:col-span-12">
+                        <label class="mb-1.5 block text-sm font-medium text-slate-700" for="nik">NIK Pendaftar (16 Digit)</label>
                         <input type="text" id="nik" name="nik"
                             class="form-control @error('nik') is-invalid @enderror"
                             value="{{ old('nik') }}" placeholder="Masukkan 16 digit NIK"
@@ -481,64 +479,65 @@
 
                         {{-- Pastikan error yang dipanggil adalah 'nik' --}}
                         @error('nik')
-                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                            <div class="block text-xs text-rose-600">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    <div class="col-md-7">
-                        <label class="form-label" for="email">
-                            Email <span class="text-danger">*</span>
+                    <div class="md:col-span-7">
+                        <label class="mb-1.5 block text-sm font-medium text-slate-700" for="email">
+                            Email <span class="text-rose-600">*</span>
                         </label>
                         <input type="email" id="email" name="email"
                             class="form-control @error('email') is-invalid @enderror" value="{{ old('email') }}"
                             placeholder="contoh@email.com" autocomplete="email"
                             data-lpignore="true" data-1p-ignore data-bwignore="true" data-form-type="other" required>
                         @error('email')
-                            <div class="invalid-feedback" style="font-size:.78rem">{{ $message }}</div>
+                            <div class="block text-xs text-rose-600">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    <div class="col-md-5">
-                        <label class="form-label" for="no_hp">
-                            No. HP / WA <span class="text-danger">*</span>
+                    <div class="md:col-span-5">
+                        <label class="mb-1.5 block text-sm font-medium text-slate-700" for="no_hp">
+                            No. HP / WA <span class="text-rose-600">*</span>
                         </label>
                         <input type="text" id="no_hp" name="no_hp"
                             class="form-control @error('no_hp') is-invalid @enderror" value="{{ old('no_hp') }}"
                             placeholder="08xxxxxxxxxx" inputmode="numeric" maxlength="13" autocomplete="off" required>
                         <div id="noHpFeedback" style="font-size:.76rem;margin-top:4px"></div>
                         @error('no_hp')
-                            <div class="invalid-feedback d-block" style="font-size:.78rem">{{ $message }}</div>
+                            <div class="block text-xs text-rose-600">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label" for="password">
-                            Password <span class="text-danger">*</span>
+                    <div class="md:col-span-6">
+                        <label class="mb-1.5 block text-sm font-medium text-slate-700" for="password">
+                            Password <span class="text-rose-600">*</span>
                         </label>
                         <div class="input-password-wrap">
                             <input type="password" id="password" name="password"
                                 class="form-control @error('password') is-invalid @enderror"
                                 placeholder="Min. 8 karakter" autocomplete="new-password" required>
-                            <button type="button" class="toggle-password" onclick="togglePwd('password', this)">
-                                <i class="bi bi-eye"></i>
+                            <button type="button" class="toggle-password" aria-label="Tampilkan password" onclick="togglePwd('password', this)">
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
                             </button>
                         </div>
                         @error('password')
-                            <div class="invalid-feedback d-block" style="font-size:.78rem">{{ $message }}</div>
+                            <div class="block text-xs text-rose-600">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    <div class="col-md-6">
-                        <label class="form-label" for="password_confirmation">
-                            Konfirmasi Password <span class="text-danger">*</span>
+                    <div class="md:col-span-6">
+                        <label class="mb-1.5 block text-sm font-medium text-slate-700" for="password_confirmation">
+                            Konfirmasi Password <span class="text-rose-600">*</span>
                         </label>
                         <div class="input-password-wrap">
                             <input type="password" id="password_confirmation" name="password_confirmation"
                                 class="form-control" placeholder="Ulangi password" autocomplete="new-password"
                                 required>
                             <button type="button" class="toggle-password"
+                                aria-label="Tampilkan password"
                                 onclick="togglePwd('password_confirmation', this)">
-                                <i class="bi bi-eye"></i>
+                                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
                             </button>
                         </div>
                     </div>
@@ -546,7 +545,6 @@
 
                 {{-- Submit --}}
                 <button type="submit" class="btn-auth">
-                    <i class="bi bi-person-plus-fill"></i>
                     Buat Akun & Mulai Daftar
                 </button>
 
@@ -563,13 +561,12 @@
     <script>
         function togglePwd(fieldId, btn) {
             const input = document.getElementById(fieldId);
-            const icon = btn.querySelector('i');
             if (input.type === 'password') {
                 input.type = 'text';
-                icon.className = 'bi bi-eye-slash';
+                btn.setAttribute('aria-label', 'Sembunyikan password');
             } else {
                 input.type = 'password';
-                icon.className = 'bi bi-eye';
+                btn.setAttribute('aria-label', 'Tampilkan password');
             }
         }
 
@@ -589,7 +586,7 @@
                 nikFeedback.innerHTML = `<span style="color:#dc3545">Kurang ${16 - jumlah} digit lagi (${jumlah}/16)</span>`;
                 nikInput.classList.add('is-invalid');
             } else {
-                nikFeedback.innerHTML = `<span style="color:#1a6b3a"><i class="bi bi-check-circle-fill"></i> 16 digit terpenuhi</span>`;
+                nikFeedback.innerHTML = `<span style="color:#1a6b3a">✓ 16 digit terpenuhi</span>`;
                 nikInput.classList.remove('is-invalid');
             }
         }
@@ -610,7 +607,7 @@
                 noHpFeedback.innerHTML = `<span style="color:#dc3545">Minimal 10 digit (saat ini ${jumlah} digit)</span>`;
                 noHpInput.classList.add('is-invalid');
             } else {
-                noHpFeedback.innerHTML = `<span style="color:#1a6b3a"><i class="bi bi-check-circle-fill"></i> ${jumlah} digit — valid</span>`;
+                noHpFeedback.innerHTML = `<span style="color:#1a6b3a">✓ ${jumlah} digit — valid</span>`;
                 noHpInput.classList.remove('is-invalid');
             }
         }

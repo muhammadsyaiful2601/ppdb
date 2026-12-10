@@ -41,7 +41,7 @@ class BankController extends Controller
         // Simpan data ke database
         Bank::create($validated);
 
-        return back()->with('success', '✅ Rekening bank berhasil ditambahkan!');
+        return back()->with('success', 'Rekening bank berhasil ditambahkan!');
     }
 
     public function update(Request $request, Bank $bank)
@@ -73,7 +73,7 @@ class BankController extends Controller
         // Perbarui data di database
         $bank->update($validated);
 
-        return back()->with('success', '✅ Rekening bank berhasil diperbarui!');
+        return back()->with('success', 'Rekening bank berhasil diperbarui!');
     }
 
     public function destroy(Bank $bank)
@@ -84,6 +84,6 @@ class BankController extends Controller
         }
 
         $bank->delete();
-        return back()->with('success', '🗑️ Rekening bank berhasil dihapus.');
+        return back()->with('success', 'Rekening bank berhasil dihapus.');
     }
 }

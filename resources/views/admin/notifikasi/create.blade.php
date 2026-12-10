@@ -2,39 +2,57 @@
 @section('title', 'Kirim Notifikasi')
 
 @section('content')
-<div class="card" style="max-width:600px;margin:auto">
-    <div class="card-header">
-        <h5 class="mb-0"><i class="bi bi-send me-2"></i>Kirim Notifikasi</h5>
-        <small class="text-white opacity-75">Kepada: {{ $pendaftaran->user->name }} — {{ $pendaftaran->nama_siswa }}</small>
+    <div class="mx-auto max-w-2xl">
+        <div class="mb-6">
+            <a href="{{ route('admin.pendaftaran.show', $pendaftaran) }}"
+                class="mb-4 inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition-colors hover:text-emerald-700">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
+                </svg>
+                Kembali ke Detail Pendaftar
+            </a>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Kirim Notifikasi</h1>
+            <p class="mt-1 text-sm text-slate-500">Kepada: {{ $pendaftaran->user->name }} — {{ $pendaftaran->nama_siswa }}</p>
+        </div>
+
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+            <form action="{{ route('admin.notifikasi.store', $pendaftaran) }}" method="POST" class="space-y-5 p-6">
+                @csrf
+                <div>
+                    <label for="tipe" class="mb-1.5 block text-sm font-medium text-slate-700">Tipe Notifikasi</label>
+                    <select id="tipe" name="tipe" required
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                        <option value="info">Info Umum</option>
+                        <option value="pembayaran">Pembayaran</option>
+                        <option value="hasil_seleksi">Hasil Seleksi</option>
+                        <option value="daftar_ulang">Daftar Ulang</option>
+                        <option value="umum">Pengumuman</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="judul" class="mb-1.5 block text-sm font-medium text-slate-700">Judul Notifikasi</label>
+                    <input id="judul" type="text" name="judul" placeholder="Judul singkat..." required
+                        class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                </div>
+                <div>
+                    <label for="pesan" class="mb-1.5 block text-sm font-medium text-slate-700">Isi Pesan</label>
+                    <textarea id="pesan" name="pesan" rows="5" placeholder="Tulis pesan yang akan dilihat user..." required
+                        class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"></textarea>
+                </div>
+                <div class="flex justify-end gap-3 border-t border-slate-100 pt-5">
+                    <a href="{{ route('admin.pendaftaran.show', $pendaftaran) }}"
+                        class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                        Batal
+                    </a>
+                    <button type="submit"
+                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />
+                        </svg>
+                        Kirim Notifikasi
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-    <div class="card-body">
-        <form action="{{ route('admin.notifikasi.store', $pendaftaran) }}" method="POST">
-            @csrf
-            <div class="mb-3">
-                <label class="form-label">Tipe Notifikasi</label>
-                <select name="tipe" class="form-select" required>
-                    <option value="info">ℹ️ Info Umum</option>
-                    <option value="pembayaran">💳 Pembayaran</option>
-                    <option value="hasil_seleksi">🏆 Hasil Seleksi</option>
-                    <option value="daftar_ulang">📝 Daftar Ulang</option>
-                    <option value="umum">📢 Pengumuman</option>
-                </select>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Judul Notifikasi</label>
-                <input type="text" name="judul" class="form-control" placeholder="Judul singkat..." required>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Isi Pesan</label>
-                <textarea name="pesan" class="form-control" rows="5" placeholder="Tulis pesan yang akan dilihat user..." required></textarea>
-            </div>
-            <div class="d-flex gap-2">
-                <a href="{{ route('admin.pendaftaran.show', $pendaftaran) }}" class="btn btn-outline-secondary">Batal</a>
-                <button type="submit" class="btn btn-warning">
-                    <i class="bi bi-send me-1"></i> Kirim Notifikasi
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
 @endsection

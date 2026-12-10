@@ -1,207 +1,153 @@
 @extends('layouts.app')
 @section('title', 'Data Pendaftar')
 
-@push('styles')
-{{-- CSS SAMA PERSIS dengan admin di atas --}}
-<style>
-    /* ... salin semua CSS yang sama dari admin di atas ... */
-    .page-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1.25rem; }
-    .filter-card { background:#fff; border:0.5px solid #e0e8f0; border-radius:12px; padding:16px 20px; margin-bottom:1rem; }
-    .table-card  { background:#fff; border:0.5px solid #e0e8f0; border-radius:12px; overflow:hidden; }
-    .table-card-header { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; background:#f8fafc; border-bottom:1px solid #e0e8f0; }
-    .table-card-header .title { font-size:.92rem; font-weight:600; color:#1a6b3a; display:flex; align-items:center; gap:7px; }
-    .table-card-header .total-badge { background:#e8f5ee; color:#1a6b3a; font-size:.75rem; font-weight:600; padding:2px 10px; border-radius:20px; }
-    .tbl { font-size:.84rem; }
-    .tbl thead th { background:#f8fafc; font-weight:600; font-size:.8rem; color:#4a5568; border-bottom:1.5px solid #e0e8f0; padding:10px 14px; white-space:nowrap; }
-    .tbl tbody td { padding:10px 14px; vertical-align:middle; border-bottom:1px solid #f0f4f0; color:#2d3748; }
-    .tbl tbody tr:last-child td { border-bottom:none; }
-    .tbl tbody tr:hover { background:#f8fffe; }
-    .status-pill { display:inline-block; padding:3px 10px; border-radius:20px; font-size:.73rem; font-weight:600; white-space:nowrap; }
-    .sp-draft       { background:#f1f5f9; color:#475569; }
-    .sp-submitted   { background:#dbeafe; color:#1e40af; }
-    .sp-lulus       { background:#d5f5e3; color:#0a6640; }
-    .sp-tidak_lulus { background:#fadbd8; color:#a93226; }
-    .pay-pill { font-size:.72rem; font-weight:600; padding:2px 8px; border-radius:10px; }
-    .pay-ok   { background:#d5f5e3; color:#0a6640; }
-    .pay-wait { background:#fef3c7; color:#92400e; }
-    .pay-no   { background:#f1f5f9; color:#6c757d; }
-    .empty-state { text-align:center; padding:48px 0; color:#9ca3af; }
-    .empty-state i { font-size:2.2rem; display:block; margin-bottom:10px; }
-    .readonly-info { background:#f0f9f5; border:1px solid #a8d5be; border-radius:8px; padding:8px 14px; font-size:.78rem; color:#1a6b3a; margin-bottom:1rem; }
-</style>
-@endpush
-
 @section('content')
-
-{{-- ── Page Header ── --}}
-<div class="page-header">
-    <div>
-        <h5 class="mb-1">
-            <i class="bi bi-people me-2" style="color:#1a6b3a"></i>
-            Data Pendaftar PPDB
-        </h5>
-        <small class="text-muted">Tampilan monitoring — Kepala Sekolah</small>
-    </div>
-    {{-- Hanya Export Excel, tidak ada Export PDF --}}
-    <div class="d-flex gap-2">
+    <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+            <p class="text-sm font-medium text-emerald-700">Kepala Sekolah</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Data Pendaftar PPDB</h1>
+            <p class="mt-1 text-sm text-slate-500">Tampilan monitoring — Kepala Sekolah</p>
+        </div>
         <a href="{{ route('kepala_sekolah.export', request()->query()) }}"
-           class="btn btn-success btn-sm">
-            <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+            class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700">
+            Export Excel
         </a>
     </div>
-</div>
 
-{{-- Info read-only --}}
-<div class="readonly-info">
-    <i class="bi bi-eye me-1"></i>
-    <strong>Mode Monitoring:</strong> Anda hanya dapat melihat dan mengunduh data.
-    Untuk verifikasi atau perubahan data, hubungi panitia PPDB.
-</div>
+    <aside class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm leading-relaxed text-emerald-800">
+        <strong>Mode Monitoring:</strong> Anda hanya dapat melihat dan mengunduh data. Untuk verifikasi atau perubahan data, hubungi panitia PPDB.
+    </aside>
 
-{{-- ── Filter (SAMA dengan admin) ── --}}
-<div class="filter-card">
-    <form method="GET" class="row g-2 align-items-end">
-        <div class="col-md-4">
-            <label class="form-label" style="font-size:.78rem;font-weight:600;color:#555">
-                Cari Nama / No. Pendaftaran
-            </label>
-            <input type="text" name="search"
-                   class="form-control form-control-sm"
-                   value="{{ request('search') }}"
-                   placeholder="Ketik nama atau nomor...">
-        </div>
-        <div class="col-md-2">
-            <label class="form-label" style="font-size:.78rem;font-weight:600;color:#555">Jenjang</label>
-            <select name="jenjang" class="form-select form-select-sm">
-                <option value="">Semua Jenjang</option>
-                @foreach(['SDIT'] as $j)
-                <option value="{{ $j }}" {{ request('jenjang')===$j?'selected':'' }}>{{ $j }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="col-md-2">
-            <label class="form-label" style="font-size:.78rem;font-weight:600;color:#555">Status</label>
-            <select name="status" class="form-select form-select-sm">
-                <option value="">Semua Status</option>
-                @foreach(['draft'=>'Draft','submitted'=>'Terkirim','lulus'=>'Lulus','tidak_lulus'=>'Tidak Lulus'] as $v=>$l)
-                <option value="{{ $v }}" {{ request('status')===$v?'selected':'' }}>{{ $l }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="col-md-2">
-            <label class="form-label" style="font-size:.78rem;opacity:0">Filter</label>
-            <button type="submit" class="btn btn-primary btn-sm w-100">
-                <i class="bi bi-search me-1"></i> Filter
+    <section class="mb-5 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <form method="GET" class="grid grid-cols-1 items-end gap-3 sm:grid-cols-2 xl:grid-cols-6">
+            <div class="sm:col-span-2 xl:col-span-2">
+                <label for="search" class="mb-1.5 block text-sm font-medium text-slate-700">Cari Nama / No. Pendaftaran</label>
+                <input id="search" type="text" name="search" value="{{ request('search') }}"
+                    placeholder="Ketik nama atau nomor..."
+                    class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+            </div>
+            <div>
+                <label for="jenjang" class="mb-1.5 block text-sm font-medium text-slate-700">Jenjang</label>
+                <select id="jenjang" name="jenjang"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    <option value="">Semua Jenjang</option>
+                    @foreach(['SDIT'] as $j)
+                        <option value="{{ $j }}" {{ request('jenjang') === $j ? 'selected' : '' }}>{{ $j }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="status" class="mb-1.5 block text-sm font-medium text-slate-700">Status</label>
+                <select id="status" name="status"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    <option value="">Semua Status</option>
+                    @foreach(['draft'=>'Draft','submitted'=>'Terkirim','lulus'=>'Lulus','tidak_lulus'=>'Tidak Lulus'] as $v => $l)
+                        <option value="{{ $v }}" {{ request('status') === $v ? 'selected' : '' }}>{{ $l }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <button type="submit"
+                class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700">
+                Filter
             </button>
-        </div>
-        <div class="col-md-2">
-            <label class="form-label" style="font-size:.78rem;opacity:0">Reset</label>
             <a href="{{ route('kepala_sekolah.pendaftar') }}"
-               class="btn btn-outline-secondary btn-sm w-100">Reset</a>
-        </div>
-    </form>
-</div>
+                class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                Reset
+            </a>
+        </form>
+    </section>
 
-{{-- ── Tabel (HAMPIR SAMA dengan admin, tapi tanpa kolom Aksi) ── --}}
-<div class="table-card">
-    <div class="table-card-header">
-        <div class="title">
-            <i class="bi bi-table"></i>
-            Daftar Pendaftar
-            <span class="total-badge">{{ $pendaftarans->total() }} data</span>
+    <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+        <div class="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base font-semibold text-slate-900">Daftar Pendaftar</h2>
+                <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">{{ $pendaftarans->total() }} data</span>
+            </div>
+            <p class="text-xs text-slate-500">
+                @if(request('jenjang') || request('status') || request('search'))
+                    Hasil filter
+                @else
+                    Semua pendaftar
+                @endif
+            </p>
         </div>
-        <div style="font-size:.78rem;color:#6c757d">
-            @if(request('jenjang') || request('status') || request('search'))
-                Hasil filter
-            @else
-                Semua pendaftar
-            @endif
-        </div>
-    </div>
 
-    <div class="table-responsive">
-        <table class="table tbl mb-0">
-            <thead>
-                <tr>
-                    <th width="40">No</th>
-                    <th>No. Pendaftaran</th>
-                    <th>Nama Siswa</th>
-                    <th>Jenjang</th>
-                    <th>Orang Tua / WA</th>
-                    <th>Pembayaran</th>
-                    <th>Status</th>
-                    {{-- TIDAK ADA kolom Aksi untuk Kepala Sekolah --}}
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($pendaftarans as $pdft)
-                <tr>
-                    <td>{{ $pendaftarans->firstItem() + $loop->index }}</td>
-                    <td>
-                        <span style="font-size:.78rem;font-weight:600;color:#1a6b3a">
-                            {{ $pdft->nomor_pendaftaran }}
-                        </span>
-                        <div style="font-size:.72rem;color:#9ca3af">
-                            {{ $pdft->created_at->format('d M Y') }}
-                        </div>
-                    </td>
-                    <td>
-                        <div style="font-weight:500">{{ $pdft->nama_siswa }}</div>
-                        <div style="font-size:.75rem;color:#6c757d">
-                            {{ $pdft->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}
-                            &middot; {{ $pdft->tanggal_lahir?->format('d/m/Y') }}
-                        </div>
-                    </td>
-                    <td>
-                        @php $jColor = ['SDIT'=>'#1a6b3a']; @endphp
-                        <span class="badge"
-                              style="background:{{ $jColor[$pdft->jenjang] ?? '#555' }}">
-                            {{ $pdft->jenjang }}
-                        </span>
-                    </td>
-                    <td>
-                        <div style="font-size:.83rem">{{ $pdft->user->name ?? '-' }}</div>
-                        <div style="font-size:.75rem;color:#6c757d">{{ $pdft->no_hp_ortu }}</div>
-                    </td>
-                    <td>
-                        @if(!$pdft->pembayaran)
-                            <span class="pay-pill pay-no">Belum upload</span>
-                        @elseif($pdft->pembayaran->status_verifikasi === 'diterima')
-                            <span class="pay-pill pay-ok">✓ Diterima</span>
-                        @elseif($pdft->pembayaran->status_verifikasi === 'ditolak')
-                            <span class="pay-pill" style="background:#fadbd8;color:#a93226">✗ Ditolak</span>
-                        @else
-                            <span class="pay-pill pay-wait">⏳ Menunggu</span>
-                        @endif
-                    </td>
-                    <td>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[900px] text-left text-sm">
+                <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3">No</th>
+                        <th class="px-4 py-3">No. Pendaftaran</th>
+                        <th class="px-4 py-3">Nama Siswa</th>
+                        <th class="px-4 py-3">Jenjang</th>
+                        <th class="px-4 py-3">Orang Tua / WA</th>
+                        <th class="px-4 py-3">Pembayaran</th>
+                        <th class="px-4 py-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                    @forelse($pendaftarans as $pdft)
                         @php
-                            $spClass = ['draft'=>'sp-draft','submitted'=>'sp-submitted','lulus'=>'sp-lulus','tidak_lulus'=>'sp-tidak_lulus'][$pdft->status] ?? '';
-                            $spLabel = ['draft'=>'Draft','submitted'=>'Terkirim','lulus'=>'Lulus 🎉','tidak_lulus'=>'Tidak Lulus'][$pdft->status] ?? ucfirst($pdft->status);
+                            $paymentClass = match($pdft->pembayaran?->status_verifikasi) {
+                                'diterima' => 'border-emerald-200 bg-emerald-50 text-emerald-700',
+                                'ditolak' => 'border-rose-200 bg-rose-50 text-rose-700',
+                                'menunggu' => 'border-amber-200 bg-amber-50 text-amber-700',
+                                default => 'border-slate-200 bg-slate-50 text-slate-600',
+                            };
+                            $paymentLabel = match($pdft->pembayaran?->status_verifikasi) {
+                                'diterima' => 'Diterima',
+                                'ditolak' => 'Ditolak',
+                                'menunggu' => 'Menunggu',
+                                default => 'Belum upload',
+                            };
+                            $statusClass = match($pdft->status) {
+                                'submitted' => 'border-sky-200 bg-sky-50 text-sky-700',
+                                'lulus' => 'border-emerald-200 bg-emerald-50 text-emerald-700',
+                                'tidak_lulus' => 'border-rose-200 bg-rose-50 text-rose-700',
+                                default => 'border-slate-200 bg-slate-50 text-slate-600',
+                            };
+                            $statusLabel = ['draft'=>'Draft','submitted'=>'Terkirim','lulus'=>'Lulus','tidak_lulus'=>'Tidak Lulus'][$pdft->status] ?? ucfirst($pdft->status);
                         @endphp
-                        <span class="status-pill {{ $spClass }}">{{ $spLabel }}</span>
-                    </td>
-                    {{-- TIDAK ADA tombol aksi --}}
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="8">
-                        <div class="empty-state">
-                            <i class="bi bi-inbox"></i>
-                            Tidak ada data yang cocok dengan filter.
-                        </div>
-                    </td>
-                </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+                        <tr class="transition-colors hover:bg-slate-50/70">
+                            <td class="whitespace-nowrap px-4 py-3 text-slate-500">{{ $pendaftarans->firstItem() + $loop->index }}</td>
+                            <td class="px-4 py-3">
+                                <span class="font-mono text-xs font-semibold text-emerald-700">{{ $pdft->nomor_pendaftaran }}</span>
+                                <p class="mt-1 text-xs text-slate-500">{{ $pdft->created_at->format('d M Y') }}</p>
+                            </td>
+                            <td class="px-4 py-3">
+                                <p class="font-medium text-slate-900">{{ $pdft->nama_siswa }}</p>
+                                <p class="mt-1 text-xs text-slate-500">{{ $pdft->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }} · {{ $pdft->tanggal_lahir?->format('d/m/Y') }}</p>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">{{ $pdft->jenjang }}</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <p class="text-slate-800">{{ $pdft->user->name ?? '-' }}</p>
+                                <p class="mt-1 text-xs text-slate-500">{{ $pdft->no_hp_ortu }}</p>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="inline-flex rounded-full border px-2.5 py-1 text-xs font-medium {{ $paymentClass }}">{{ $paymentLabel }}</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="inline-flex whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium {{ $statusClass }}">{{ $statusLabel }}</span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="px-4 py-12 text-center">
+                                <p class="font-medium text-slate-700">Tidak ada data yang cocok dengan filter.</p>
+                                <p class="mt-1 text-sm text-slate-500">Ubah kata kunci atau reset filter.</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-    @if($pendaftarans->hasPages())
-    <div style="padding:12px 20px;background:#f8fafc;border-top:1px solid #e0e8f0">
-        {{ $pendaftarans->links() }}
-    </div>
-    @endif
-</div>
-
+        @if($pendaftarans->hasPages())
+            <div class="border-t border-slate-100 bg-slate-50 px-5 py-3">
+                {{ $pendaftarans->links() }}
+            </div>
+        @endif
+    </section>
 @endsection

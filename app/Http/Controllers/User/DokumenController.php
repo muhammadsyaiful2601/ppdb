@@ -7,9 +7,69 @@ use App\Models\DokumenPendaftaran;
 use App\Models\Pendaftaran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use ZipStream\ZipStream;
 
 class DokumenController extends Controller
 {
+    public function file(Request $request, DokumenPendaftaran $dokumen)
+    {
+        $this->authorizeFileAccess($request, $dokumen->pendaftaran);
+
+        $storage = Storage::disk('public');
+        abort_unless($storage->exists($dokumen->file_path), 404);
+
+        return $storage->response($dokumen->file_path, $dokumen->nama_file_asli, [
+            'Content-Type' => $dokumen->mime_type ?? 'application/octet-stream',
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function downloadAll(Request $request, Pendaftaran $pendaftaran)
+    {
+        $this->authorizeFileAccess($request, $pendaftaran);
+
+        $documents = $pendaftaran->dokumens()->get();
+        if ($documents->isEmpty()) {
+            return back()->with('error', 'Belum ada dokumen yang dapat diunduh.');
+        }
+
+        $storage = Storage::disk('public');
+        foreach ($documents as $document) {
+            abort_unless($storage->exists($document->file_path), 404, 'Salah satu file dokumen tidak ditemukan.');
+        }
+
+        $downloadName = 'dokumen-' . Str::slug($pendaftaran->nomor_pendaftaran ?: (string) $pendaftaran->id) . '.zip';
+
+        return response()->streamDownload(function () use ($documents, $storage): void {
+            $zip = new ZipStream(sendHttpHeaders: false);
+
+            foreach ($documents as $document) {
+                $extension = strtolower(pathinfo($document->nama_file_asli, PATHINFO_EXTENSION));
+                if (!preg_match('/\A[a-z0-9]{1,10}\z/', $extension)) {
+                    $extension = 'bin';
+                }
+
+                $zip->addFileFromPath(
+                    fileName: Str::slug($document->jenis_dokumen) . '.' . $extension,
+                    path: str_replace('\\', '/', $storage->path($document->file_path))
+                );
+            }
+
+            $zip->finish();
+        }, $downloadName, ['Content-Type' => 'application/zip']);
+    }
+
+    private function authorizeFileAccess(Request $request, Pendaftaran $pendaftaran): void
+    {
+        $user = $request->user();
+        abort_unless(
+            $user->role === 'admin' || $pendaftaran->user_id === $user->id,
+            403
+        );
+    }
+
     // ── Halaman upload dokumen ──
     public function show(Pendaftaran $pendaftaran)
     {
@@ -84,7 +144,7 @@ class DokumenController extends Controller
 
         $labelDokumen = DokumenPendaftaran::daftarJenis()[$jenis]['label'];
 
-        return back()->with('success', "✅ Dokumen {$labelDokumen} berhasil diunggah! Menunggu verifikasi admin.");
+        return back()->with('success', "Dokumen {$labelDokumen} berhasil diunggah! Menunggu verifikasi admin.");
     }
 
     // ── Hapus dokumen (hanya jika statusnya bukan 'diterima') ──

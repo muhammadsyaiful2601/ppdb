@@ -2,169 +2,130 @@
 @section('title', 'Edit Data Pendaftar')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h5 class="mb-0"><i class="bi bi-pencil me-2"></i>Edit Data Pendaftar</h5>
-        <small class="text-muted">#{{ $pendaftaran->nomor_pendaftaran }} — {{ $pendaftaran->nama_siswa }}</small>
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Edit Data Pendaftar</h1>
+            <p class="mt-1 text-sm text-slate-500">#{{ $pendaftaran->nomor_pendaftaran }} — {{ $pendaftaran->nama_siswa }}</p>
+        </div>
+        <a href="{{ route('admin.pendaftaran.show', $pendaftaran) }}"
+            class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+            Kembali ke Detail
+        </a>
     </div>
-    <a href="{{ route('admin.pendaftaran.show', $pendaftaran) }}" class="btn btn-sm btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Kembali ke Detail
-    </a>
-</div>
 
-<div class="row">
-    {{-- Form Edit --}}
-    <div class="col-md-8">
-        <div class="card">
-            <div class="card-header"><h6 class="mb-0">Data Calon Siswa</h6></div>
-            <div class="card-body">
-                <form action="{{ route('admin.pendaftaran.update', $pendaftaran) }}" method="POST">
-                    @csrf
-                    @method('PUT')
+    <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-3">
+        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs xl:col-span-2">
+            <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
+                <h2 class="text-base font-semibold text-slate-900">Data Calon Siswa</h2>
+            </div>
+            <form action="{{ route('admin.pendaftaran.update', $pendaftaran) }}" method="POST" class="space-y-5 p-5 sm:p-6">
+                @csrf
+                @method('PUT')
 
-                    {{-- Informasi dasar yang bisa admin ubah --}}
-                    <div class="row">
-                        <div class="col-md-8 mb-3">
-                            <label class="form-label">Nama Siswa <span class="text-danger">*</span></label>
-                            <input type="text" name="nama_siswa"
-                                   class="form-control @error('nama_siswa') is-invalid @enderror"
-                                   value="{{ old('nama_siswa', $pendaftaran->nama_siswa) }}" required>
-                            @error('nama_siswa') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-
-                        <div class="col-md-4 mb-3">
-                            <label class="form-label">Jenjang <span class="text-danger">*</span></label>
-                            <select name="jenjang" class="form-select @error('jenjang') is-invalid @enderror" required>
-                                @foreach(['SDIT'] as $j)
-                                <option value="{{ $j }}" {{ old('jenjang', $pendaftaran->jenjang) === $j ? 'selected' : '' }}>
-                                    {{ $j }}
-                                </option>
-                                @endforeach
-                            </select>
-                            @error('jenjang') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Nama Ayah</label>
-                            <input type="text" name="nama_ayah" class="form-control"
-                                   value="{{ old('nama_ayah', $pendaftaran->nama_ayah) }}">
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Nama Ibu</label>
-                            <input type="text" name="nama_ibu" class="form-control"
-                                   value="{{ old('nama_ibu', $pendaftaran->nama_ibu) }}">
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">No. HP Orang Tua</label>
-                            <input type="text" name="no_hp_ortu" class="form-control"
-                                   value="{{ old('no_hp_ortu', $pendaftaran->no_hp_ortu) }}">
-                        </div>
-
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Asal Sekolah</label>
-                            <input type="text" name="asal_sekolah" class="form-control"
-                                   value="{{ old('asal_sekolah', $pendaftaran->asal_sekolah) }}">
-                        </div>
-
-                        <div class="col-12 mb-3">
-                            <label class="form-label">Alamat</label>
-                            <textarea name="alamat" class="form-control" rows="2">{{ old('alamat', $pendaftaran->alamat) }}</textarea>
-                        </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="sm:col-span-2">
+                        <label for="nama_siswa" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Siswa <span class="text-rose-600">*</span></label>
+                        <input id="nama_siswa" type="text" name="nama_siswa" value="{{ old('nama_siswa', $pendaftaran->nama_siswa) }}" required
+                            class="w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 @error('nama_siswa') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20 @enderror">
+                        @error('nama_siswa') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
-
-                    <hr>
-                    <h6 class="fw-bold text-primary mb-3">Status & Catatan Admin</h6>
-
-                    <div class="mb-3">
-                        <label class="form-label">Status Pendaftaran <span class="text-danger">*</span></label>
-                        <select name="status" class="form-select @error('status') is-invalid @enderror" required>
-                            @foreach([
-                                'draft'        => '📝 Draft',
-                                'submitted'    => '✅ Submitted',
-                                'review'       => '🔍 Sedang Direview',
-                                'lulus'        => '🎉 Lulus',
-                                'tidak_lulus'  => '❌ Tidak Lulus',
-                            ] as $val => $label)
-                            <option value="{{ $val }}" {{ old('status', $pendaftaran->status) === $val ? 'selected' : '' }}>
-                                {{ $label }}
-                            </option>
+                    <div>
+                        <label for="jenjang" class="mb-1.5 block text-sm font-medium text-slate-700">Jenjang <span class="text-rose-600">*</span></label>
+                        <select id="jenjang" name="jenjang" required
+                            class="w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 @error('jenjang') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20 @enderror">
+                            @foreach(['SDIT'] as $j)
+                                <option value="{{ $j }}" {{ old('jenjang', $pendaftaran->jenjang) === $j ? 'selected' : '' }}>{{ $j }}</option>
                             @endforeach
                         </select>
-                        @error('status') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        <div class="form-text text-warning">
-                            ⚠️ Mengubah status langsung di sini tidak akan mengirim notifikasi otomatis ke user.
-                            Gunakan fitur Hasil Seleksi untuk pengumuman lulus/tidak lulus agar notifikasi terkirim.
-                        </div>
+                        @error('jenjang') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
+                    <div>
+                        <label for="no_hp_ortu" class="mb-1.5 block text-sm font-medium text-slate-700">No. HP Orang Tua</label>
+                        <input id="no_hp_ortu" type="text" name="no_hp_ortu" value="{{ old('no_hp_ortu', $pendaftaran->no_hp_ortu) }}"
+                            class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    </div>
+                    <div>
+                        <label for="nama_ayah" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Ayah</label>
+                        <input id="nama_ayah" type="text" name="nama_ayah" value="{{ old('nama_ayah', $pendaftaran->nama_ayah) }}"
+                            class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    </div>
+                    <div>
+                        <label for="nama_ibu" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Ibu</label>
+                        <input id="nama_ibu" type="text" name="nama_ibu" value="{{ old('nama_ibu', $pendaftaran->nama_ibu) }}"
+                            class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="asal_sekolah" class="mb-1.5 block text-sm font-medium text-slate-700">Asal Sekolah</label>
+                        <input id="asal_sekolah" type="text" name="asal_sekolah" value="{{ old('asal_sekolah', $pendaftaran->asal_sekolah) }}"
+                            class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="alamat" class="mb-1.5 block text-sm font-medium text-slate-700">Alamat</label>
+                        <textarea id="alamat" name="alamat" rows="2"
+                            class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">{{ old('alamat', $pendaftaran->alamat) }}</textarea>
+                    </div>
+                </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Catatan Admin <span class="text-muted small">(terlihat oleh user)</span></label>
-                        <textarea name="catatan_admin" class="form-control" rows="3"
-                                  placeholder="Tulis catatan internal untuk user...">{{ old('catatan_admin', $pendaftaran->catatan_admin) }}</textarea>
+                <div class="border-t border-slate-100 pt-5">
+                    <h2 class="text-base font-semibold text-slate-900">Status & Catatan Admin</h2>
+                    <div class="mt-4">
+                        <label for="status" class="mb-1.5 block text-sm font-medium text-slate-700">Status Pendaftaran <span class="text-rose-600">*</span></label>
+                        <select id="status" name="status" required
+                            class="w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 @error('status') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20 @enderror">
+                            @foreach([
+                                'draft' => 'Draft',
+                                'submitted' => 'Submitted',
+                                'review' => 'Sedang Direview',
+                                'lulus' => 'Lulus',
+                                'tidak_lulus' => 'Tidak Lulus',
+                            ] as $val => $label)
+                                <option value="{{ $val }}" {{ old('status', $pendaftaran->status) === $val ? 'selected' : '' }}>{{ $label }}</option>
+                            @endforeach
+                        </select>
+                        @error('status') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        <p class="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800">
+                            Mengubah status langsung di sini tidak akan mengirim notifikasi otomatis ke user. Gunakan fitur Hasil Seleksi untuk mengumumkan kelulusan agar notifikasi terkirim.
+                        </p>
                     </div>
+                    <div class="mt-4">
+                        <label for="catatan_admin" class="mb-1.5 block text-sm font-medium text-slate-700">Catatan Admin <span class="font-normal text-slate-500">(terlihat oleh user)</span></label>
+                        <textarea id="catatan_admin" name="catatan_admin" rows="3" placeholder="Tulis catatan untuk user..."
+                            class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">{{ old('catatan_admin', $pendaftaran->catatan_admin) }}</textarea>
+                    </div>
+                </div>
 
-                    <div class="d-flex gap-2 justify-content-end">
-                        <a href="{{ route('admin.pendaftaran.show', $pendaftaran) }}" class="btn btn-outline-secondary">
-                            Batal
-                        </a>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-save me-1"></i> Simpan Perubahan
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                <div class="flex justify-end gap-3 border-t border-slate-100 pt-5">
+                    <a href="{{ route('admin.pendaftaran.show', $pendaftaran) }}"
+                        class="inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">Batal</a>
+                    <button type="submit"
+                        class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700">Simpan Perubahan</button>
+                </div>
+            </form>
+        </section>
+
+        <aside class="space-y-4">
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+                <div class="border-b border-slate-100 px-5 py-4">
+                    <h2 class="text-sm font-semibold text-slate-900">Info Pendaftaran</h2>
+                </div>
+                <dl class="divide-y divide-slate-100 px-5">
+                    <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">No. Pendaftaran</dt><dd class="text-right font-mono font-medium text-slate-800">{{ $pendaftaran->nomor_pendaftaran }}</dd></div>
+                    <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">Didaftarkan oleh</dt><dd class="text-right text-slate-800">{{ $pendaftaran->user->name }}</dd></div>
+                    <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">Email</dt><dd class="break-all text-right text-slate-800">{{ $pendaftaran->user->email }}</dd></div>
+                    <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">Tanggal Daftar</dt><dd class="text-right text-slate-800">{{ $pendaftaran->created_at->format('d M Y') }}</dd></div>
+                    <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">Terakhir Update</dt><dd class="text-right text-slate-800">{{ $pendaftaran->updated_at->format('d M Y H:i') }}</dd></div>
+                </dl>
+            </section>
+
+            <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+                <h2 class="mb-3 text-sm font-semibold text-slate-900">Aksi Cepat</h2>
+                <div class="space-y-2">
+                    <a href="{{ route('admin.pendaftaran.show', $pendaftaran) }}" class="block rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">Lihat Detail Lengkap</a>
+                    <a href="{{ route('admin.hasil_seleksi.show', $pendaftaran) }}" class="block rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">Input Hasil Seleksi</a>
+                    <a href="{{ route('admin.notifikasi.create', $pendaftaran) }}" class="block rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">Kirim Notifikasi</a>
+                    <a href="https://wa.me/{{ $pendaftaran->no_hp_ortu }}" target="_blank" rel="noopener noreferrer" class="block rounded-lg border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800">Hubungi via WhatsApp</a>
+                </div>
+            </section>
+        </aside>
     </div>
-
-    {{-- Panel Info Kanan --}}
-    <div class="col-md-4">
-        <div class="card mb-3">
-            <div class="card-header"><h6 class="mb-0">Info Pendaftaran</h6></div>
-            <div class="card-body">
-                <table class="table table-sm table-borderless mb-0">
-                    <tr>
-                        <td class="text-muted">No. Pendaftaran</td>
-                        <td class="font-monospace fw-semibold">{{ $pendaftaran->nomor_pendaftaran }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Didaftarkan oleh</td>
-                        <td>{{ $pendaftaran->user->name }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Email</td>
-                        <td>{{ $pendaftaran->user->email }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Tanggal Daftar</td>
-                        <td>{{ $pendaftaran->created_at->format('d M Y') }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Terakhir Update</td>
-                        <td>{{ $pendaftaran->updated_at->format('d M Y H:i') }}</td>
-                    </tr>
-                </table>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-header"><h6 class="mb-0">Aksi Cepat</h6></div>
-            <div class="card-body d-grid gap-2">
-                <a href="{{ route('admin.pendaftaran.show', $pendaftaran) }}" class="btn btn-outline-primary btn-sm">
-                    <i class="bi bi-eye me-1"></i> Lihat Detail Lengkap
-                </a>
-                <a href="{{ route('admin.hasil_seleksi.show', $pendaftaran) }}" class="btn btn-outline-success btn-sm">
-                    <i class="bi bi-trophy me-1"></i> Input Hasil Seleksi
-                </a>
-                <a href="{{ route('admin.notifikasi.create', $pendaftaran) }}" class="btn btn-outline-warning btn-sm">
-                    <i class="bi bi-bell me-1"></i> Kirim Notifikasi
-                </a>
-                <a href="https://wa.me/{{ $pendaftaran->no_hp_ortu }}" target="_blank" class="btn btn-outline-success btn-sm">
-                    <i class="bi bi-whatsapp me-1"></i> Hubungi via WA
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
 @endsection

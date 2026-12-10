@@ -2,183 +2,173 @@
 @section('title', 'Bukti Pembayaran')
 
 @section('content')
-
-    <div class="card shadow-sm">
-        {{-- Header disamakan dengan Gambar 1 --}}
-        <div class="card-header d-flex justify-content-between align-items-center py-3">
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+        <div class="flex flex-col gap-4 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
-                <h5 class="mb-0 fw-bold"><i class="bi bi-credit-card me-2"></i>Bukti Pembayaran</h5>
-                {{-- Info Jenjang & Nama diletakkan di bawah judul seperti Gambar 1 --}}
-                <small class="text-muted">
+                <h1 class="text-xl font-bold text-slate-900">Bukti Pembayaran</h1>
+                <p class="mt-1 text-sm text-slate-500">
                     {{ $pendaftaran->nama_siswa }} — {{ $pendaftaran->jenjang }} #{{ $pendaftaran->nomor_pendaftaran }}
-                </small>
+                </p>
             </div>
-            {{-- Tombol Kembali di pojok kanan atas --}}
-            <a href="{{ route('user.pendaftaran.index') }}" class="btn btn-sm btn-light shadow-sm fw-bold border text-dark">
-                <i class="bi bi-arrow-left me-1"></i> Kembali
+            <a href="{{ route('user.pendaftaran.index') }}"
+                class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                Kembali
             </a>
         </div>
 
-        <div class="card-body">
-            {{-- Info Biaya --}}
-            @if ($pengaturan)
-                <div class="alert alert-info d-flex align-items-center border-0 shadow-sm">
-                    <i class="bi bi-info-circle-fill me-2 fs-5"></i>
-                    <div>
-                        Biaya pendaftaran yang harus dibayar: <strong>Rp
-                            {{ number_format($pengaturan->biaya_pendaftaran, 0, ',', '.') }}</strong>
-                    </div>
+        <div class="space-y-5 p-5 sm:p-6">
+            @if($pengaturan)
+                <div class="flex items-start gap-3 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+                    <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-4m0-4h.01" />
+                    </svg>
+                    <p>Biaya pendaftaran yang harus dibayar: <strong>Rp {{ number_format($pengaturan->biaya_pendaftaran, 0, ',', '.') }}</strong></p>
                 </div>
             @endif
 
-            {{-- Status Verifikasi --}}
-            @if ($pendaftaran->pembayaran)
-                <div
-                    class="alert {{ $pendaftaran->pembayaran->status_verifikasi === 'diterima' ? 'alert-success' : ($pendaftaran->pembayaran->status_verifikasi === 'ditolak' ? 'alert-danger' : 'alert-warning') }} border-0 shadow-sm">
-                    @if ($pendaftaran->pembayaran->status_verifikasi === 'diterima')
-                        <i class="bi bi-check-circle-fill me-2"></i> Pembayaran Anda telah <strong>diterima</strong> oleh
-                        admin.
-                    @elseif($pendaftaran->pembayaran->status_verifikasi === 'ditolak')
-                        <i class="bi bi-x-circle-fill me-2"></i> Pembayaran <strong>ditolak</strong>. Alasan:
-                        {{ $pendaftaran->pembayaran->keterangan }}
-                        <br><small class="ms-4">Silakan upload ulang bukti pembayaran yang benar.</small>
+            @if($pendaftaran->pembayaran)
+                @php
+                    $statusPembayaran = $pendaftaran->pembayaran->status_verifikasi;
+                    $statusClasses = $statusPembayaran === 'diterima'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                        : ($statusPembayaran === 'ditolak'
+                            ? 'border-rose-200 bg-rose-50 text-rose-800'
+                            : 'border-amber-200 bg-amber-50 text-amber-800');
+                @endphp
+                <div class="rounded-lg border px-4 py-3 text-sm {{ $statusClasses }}">
+                    @if($statusPembayaran === 'diterima')
+                        Pembayaran Anda telah <strong>diterima</strong> oleh admin.
+                    @elseif($statusPembayaran === 'ditolak')
+                        Pembayaran <strong>ditolak</strong>. Alasan: {{ $pendaftaran->pembayaran->keterangan }}
+                        <p class="mt-1">Silakan upload ulang bukti pembayaran yang benar.</p>
                     @else
-                        <i class="bi bi-clock-history me-2"></i> Bukti pembayaran sedang <strong>menunggu
-                            verifikasi</strong> admin. Mohon tunggu.
+                        Bukti pembayaran sedang <strong>menunggu verifikasi</strong> admin. Mohon tunggu.
                     @endif
                 </div>
 
-                {{-- Preview bukti yang sudah ada --}}
-                <div class="mb-4 p-3 border rounded bg-light">
-                    <label class="fw-bold mb-2">Bukti Saat Ini:</label><br>
-                    <a href="{{ $pendaftaran->pembayaran->urlBukti() }}" target="_blank" class="btn btn-sm btn-primary">
-                        <i class="bi bi-eye me-1"></i> Lihat File Bukti
+                <div class="flex flex-col gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-sm font-semibold text-slate-800">Bukti saat ini</p>
+                        <p class="mt-0.5 text-xs text-slate-500">Buka file yang telah Anda kirim.</p>
+                    </div>
+                    <a href="{{ $pendaftaran->pembayaran->urlBukti() }}" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100">
+                        Lihat File Bukti
                     </a>
                 </div>
             @endif
 
-            {{-- Form Upload (Hanya muncul jika belum bayar atau ditolak) --}}
-            @if (!$pendaftaran->pembayaran || $pendaftaran->pembayaran->status_verifikasi !== 'diterima')
-                <form action="{{ route('user.pembayaran.store', $pendaftaran) }}" method="POST"
-                    enctype="multipart/form-data">
+            @if(!$pendaftaran->pembayaran || $pendaftaran->pembayaran->status_verifikasi !== 'diterima')
+                <form action="{{ route('user.pembayaran.store', $pendaftaran) }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                     @csrf
-                    <div class="mt-2">
 
-                        <div class="mb-4 bg-light p-3 rounded border shadow-sm">
-                            <label class="form-label fw-bold text-dark mb-2">
-                                <i class="bi bi-bank me-1 text-primary"></i> 1. Pilih Bank Tujuan Transfer Resmi Sekolah :
-                            </label>
-                        <p class="text-muted small mb-3">Silakan klik pada salah satu pilihan bank di bawah ini untuk
-                            melihat nomor rekening resmi tujuan transfer.</p>
+                    <section class="rounded-xl border border-slate-200 p-4 sm:p-5">
+                        <div class="mb-1">
+                            <h2 class="text-base font-semibold text-slate-900">1. Pilih Bank Tujuan Transfer</h2>
+                            <p class="mt-1 text-sm text-slate-500">Pilih salah satu bank resmi sekolah untuk melihat detail rekening tujuan.</p>
+                        </div>
 
-                        <div class="row g-3">
+                        <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                             @forelse($banks as $bank)
-                                <div class="col-6 col-md-4">
+                                <div>
                                     <input type="radio" name="bank_tujuan_pilihan" id="bank_{{ $bank->id }}"
-                                        value="{{ $bank->id }}" class="btn-check" required
+                                        value="{{ $bank->id }}" class="peer sr-only" required
                                         onchange="tampilkanRekeningTujuan('{{ $bank->id }}', '{{ $bank->nama_bank }}', '{{ $bank->nomor_rekening }}', '{{ $bank->atas_nama }}', '{{ $bank->keterangan }}')">
-
-                                    <label class="card h-100 p-3 text-center border-2 style-bank-card"
-                                        for="bank_{{ $bank->id }}" style="cursor: pointer;">
-
-                                        <div class="mb-2 d-flex align-items-center justify-content-center"
-                                            style="height: 50px;">
-                                            @if ($bank->logo && \Storage::disk('public')->exists($bank->logo))
-                                                <img src="{{ asset('storage/' . $bank->logo) }}"
-                                                    alt="Logo {{ $bank->nama_bank }}"
-                                                    style="max-height: 40px; max-width: 100%; object-fit: contain;">
+                                    <label for="bank_{{ $bank->id }}"
+                                        class="flex h-full cursor-pointer flex-col items-center rounded-lg border border-slate-200 bg-white p-4 text-center transition hover:border-emerald-300 hover:bg-emerald-50/40 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/60 peer-checked:ring-2 peer-checked:ring-emerald-500/20">
+                                        <span class="mb-3 flex h-12 w-full items-center justify-center">
+                                            @if($bank->logo && \Storage::disk('public')->exists($bank->logo))
+                                                <img src="{{ asset('storage/' . $bank->logo) }}" alt="Logo {{ $bank->nama_bank }}"
+                                                    class="max-h-10 max-w-full object-contain">
                                             @else
-                                                <div class="fs-2">🏦</div>
+                                                <svg class="h-8 w-8 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 10V7l7-4 7 4v3m-14 0v9m4-9v9m4-9v9m4-9v9M3 21h18M2 19h20" />
+                                                </svg>
                                             @endif
-                                        </div>
-                                        <div class="fw-bold text-dark small mb-0">{{ $bank->nama_bank }}</div>
-                                        <small class="text-muted" style="font-size: 0.7rem;">Klik untuk Pilih</small>
+                                        </span>
+                                        <span class="text-sm font-semibold text-slate-800">{{ $bank->nama_bank }}</span>
+                                        <span class="mt-1 text-xs text-slate-500">Klik untuk memilih</span>
                                     </label>
                                 </div>
                             @empty
-                                <div class="col-12 text-muted small fst-italic">Belum ada bank resmi yang diaktifkan oleh
-                                    admin.</div>
+                                <p class="col-span-full rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-500">
+                                    Belum ada bank resmi yang diaktifkan oleh admin.
+                                </p>
                             @endforelse
                         </div>
 
-                        <div id="kotak-detail-rekening" class="card mt-3 border-0 bg-white shadow-sm d-none">
-                            <div class="card-body p-3 border-start border-primary border-4 rounded-end">
-                                <h6 class="fw-bold text-primary mb-3 small text-uppercase tracking-wider">Silakan Transfer
-                                    Ke Rekening Berikut:</h6>
-                                <div class="row g-2 small">
-                                    <div class="col-4 text-muted">Nama Bank:</div>
-                                    <div class="col-8 fw-bold text-dark" id="txt-detail-bank">-</div>
-
-                                    <div class="col-4 text-muted align-middle">No. Rekening / VA:</div>
-                                    <div class="col-8">
-                                        <span class="fw-bold text-danger fs-5 font-monospace me-2"
-                                            id="txt-detail-rek">-</span>
-                                    </div>
-
-                                    <div class="col-4 text-muted">Atas Nama Pemilik:</div>
-                                    <div class="col-8 fw-bold text-dark" id="txt-detail-atas">-</div>
-
-                                    <div id="row-keterangan" class="col-12 mt-2 pt-2 border-top d-none">
-                                        <small class="text-muted d-block fw-semibold">Catatan / Petunjuk Tambahan:</small>
-                                        <small class="text-secondary fst-italic" id="txt-detail-ket">-</small>
-                                    </div>
+                        <div id="kotak-detail-rekening" class="mt-4 hidden rounded-lg border border-emerald-200 bg-emerald-50/50 p-4">
+                            <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide text-emerald-800">Silakan transfer ke rekening berikut</h3>
+                            <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                                <div>
+                                    <dt class="text-xs text-slate-500">Nama Bank</dt>
+                                    <dd id="txt-detail-bank" class="mt-0.5 font-semibold text-slate-900">-</dd>
                                 </div>
-                            </div>
+                                <div>
+                                    <dt class="text-xs text-slate-500">No. Rekening / VA</dt>
+                                    <dd id="txt-detail-rek" class="mt-0.5 font-mono text-lg font-bold text-slate-900">-</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-xs text-slate-500">Atas Nama Pemilik</dt>
+                                    <dd id="txt-detail-atas" class="mt-0.5 font-semibold text-slate-900">-</dd>
+                                </div>
+                                <div id="row-keterangan" class="hidden border-t border-emerald-200 pt-2 sm:col-span-2">
+                                    <dt class="text-xs font-medium text-slate-600">Catatan / Petunjuk Tambahan</dt>
+                                    <dd id="txt-detail-ket" class="mt-0.5 text-sm text-slate-600">-</dd>
+                                </div>
+                            </dl>
                         </div>
-                    </div>
+                    </section>
 
-                    <h6 class="fw-bold mb-3 text-primary"><i class="bi bi-cloud-arrow-up me-1"></i> 2. Form Upload Bukti
-                        Pembayaran</h6>
+                    <input type="hidden" name="bank_id" id="input_hidden_bank_id">
 
-                        <input type="hidden" name="bank_id" id="input_hidden_bank_id">
+                    <section class="space-y-4">
+                        <div>
+                            <h2 class="text-base font-semibold text-slate-900">2. Form Upload Bukti Pembayaran</h2>
+                            <p class="mt-1 text-sm text-slate-500">Isi detail transfer dan unggah bukti pembayaran Anda.</p>
+                        </div>
 
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-semibold">
-                                    Jumlah Transfer (Rp) <span class="text-danger">*</span>
-                                    <i class="bi bi-lock-fill text-muted ms-1" style="font-size:.8rem"
-                                       title="Ditentukan otomatis oleh sekolah, tidak dapat diubah"></i>
-                                </label>
-                                {{-- Dikunci: nominal ditentukan sekolah lewat Pengaturan SPMB, bukan diketik user.
-                                     Server juga TIDAK mempercayai nilai ini (lihat PembayaranController::store) —
-                                     nominal final selalu diambil ulang dari pengaturan aktif, bukan dari form ini. --}}
-                                <input type="text" class="form-control bg-light" readonly tabindex="-1"
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label class="mb-1.5 block text-sm font-medium text-slate-700">Jumlah Transfer (Rp) <span class="text-rose-600">*</span></label>
+                                <input type="text" readonly tabindex="-1"
                                     value="Rp {{ number_format($pengaturan->biaya_pendaftaran ?? 0, 0, ',', '.') }}"
-                                    style="cursor:not-allowed;font-weight:600">
-                                <small class="text-muted">
-                                    Nominal ini ditetapkan otomatis oleh sekolah dan tidak dapat diubah.
-                                </small>
+                                    class="w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm font-semibold text-slate-700">
+                                <p class="mt-1.5 text-xs text-slate-500">Nominal ditetapkan otomatis oleh sekolah dan tidak dapat diubah.</p>
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-semibold">Tanggal Bayar <span
-                                        class="text-danger">*</span></label>
-                                <input type="date" name="tanggal_bayar" class="form-control"
-                                    value="{{ old('tanggal_bayar', date('Y-m-d')) }}" required>
+                            <div>
+                                <label for="tanggal_bayar" class="mb-1.5 block text-sm font-medium text-slate-700">Tanggal Bayar <span class="text-rose-600">*</span></label>
+                                <input id="tanggal_bayar" type="date" name="tanggal_bayar" value="{{ old('tanggal_bayar', date('Y-m-d')) }}" required
+                                    class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                                @error('tanggal_bayar') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-semibold">Bank Pengirim <span
-                                        class="text-danger">*</span></label>
-                                <input type="text" name="bank_pengirim" class="form-control"
-                                    value="{{ old('bank_pengirim') }}" placeholder="Contoh: BCA, Mandiri, BNI" required>
+                            <div>
+                                <label for="bank_pengirim" class="mb-1.5 block text-sm font-medium text-slate-700">Bank Pengirim <span class="text-rose-600">*</span></label>
+                                <input id="bank_pengirim" type="text" name="bank_pengirim" value="{{ old('bank_pengirim') }}" placeholder="Contoh: BCA, Mandiri, BNI" required
+                                    class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                                @error('bank_pengirim') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label fw-semibold">Nama Rekening Pengirim <span
-                                        class="text-danger">*</span></label>
-                                <input type="text" name="nama_pengirim" class="form-control"
-                                    value="{{ old('nama_pengirim') }}" placeholder="Contoh: Budi Santoso" required>
+                            <div>
+                                <label for="nama_pengirim" class="mb-1.5 block text-sm font-medium text-slate-700">Nama Rekening Pengirim <span class="text-rose-600">*</span></label>
+                                <input id="nama_pengirim" type="text" name="nama_pengirim" value="{{ old('nama_pengirim') }}" placeholder="Contoh: Budi Santoso" required
+                                    class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                                @error('nama_pengirim') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                             </div>
-                            <div class="col-12 mb-4">
-                                <label class="form-label fw-semibold">Upload Bukti Transfer <span
-                                        class="text-danger">*</span></label>
-                                <input type="file" name="bukti_file" class="form-control"
-                                    accept=".jpg,.jpeg,.png,.pdf" required>
-                                <small class="text-muted mt-1 d-block">Format: JPG, PNG, atau PDF (Maksimal 2MB)</small>
+                            <div class="sm:col-span-2">
+                                <label for="bukti_file" class="mb-1.5 block text-sm font-medium text-slate-700">Upload Bukti Transfer <span class="text-rose-600">*</span></label>
+                                <input id="bukti_file" type="file" name="bukti_file" accept=".jpg,.jpeg,.png,.pdf" required
+                                    class="block w-full rounded-lg border border-slate-300 bg-white text-sm text-slate-700 file:mr-3 file:border-0 file:bg-slate-100 file:px-3 file:py-2.5 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200">
+                                <p class="mt-1.5 text-xs text-slate-500">Format: JPG, PNG, atau PDF (maksimal 2MB).</p>
+                                @error('bukti_file') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-success px-4 fw-semibold shadow-sm">
-                            <i class="bi bi-send me-1"></i> Kirim Bukti Pembayaran
+
+                        <button type="submit"
+                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700">
+                            Kirim Bukti Pembayaran
                         </button>
-                    </div>
+                    </section>
                 </form>
             @endif
         </div>
@@ -186,46 +176,23 @@
 
     <script>
         function tampilkanRekeningTujuan(bankId, nama, norek, atasNama, keterangan) {
-            // Memunculkan kotak detail bank resmi
             const kotak = document.getElementById('kotak-detail-rekening');
-            kotak.classList.remove('d-none');
-            const inputBankId = document.getElementById('input_hidden_bank_id');
-            if (inputBankId) {
-                inputBankId.value = bankId;
-            }
+            kotak.classList.remove('hidden');
 
-            // Mengisi informasi teks detail secara real-time
+            const inputBankId = document.getElementById('input_hidden_bank_id');
+            if (inputBankId) inputBankId.value = bankId;
+
             document.getElementById('txt-detail-bank').innerText = nama;
             document.getElementById('txt-detail-rek').innerText = norek;
             document.getElementById('txt-detail-atas').innerText = atasNama;
 
-            // Cek apakah ada instruksi tambahan dari admin, tampilkan jika ada
             const rowKet = document.getElementById('row-keterangan');
-            if (keterangan && keterangan.trim() !== "") {
-                rowKet.classList.remove('d-none');
+            if (keterangan && keterangan.trim() !== '') {
+                rowKet.classList.remove('hidden');
                 document.getElementById('txt-detail-ket').innerText = keterangan;
             } else {
-                rowKet.classList.add('d-none');
+                rowKet.classList.add('hidden');
             }
         }
     </script>
-
-    <style>
-        .style-bank-card {
-            transition: all 0.2s ease-in-out;
-        }
-
-        .style-bank-card:hover {
-            border-color: #0d6efd !important;
-            background-color: #f8f9fa;
-        }
-
-        /* Menandai card bank dengan border biru tebal saat radio button dipilih */
-        .btn-check:checked+.style-bank-card {
-            border-color: #0d6efd !important;
-            background-color: #f0f7ff !important;
-            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15);
-        }
-    </style>
-
 @endsection

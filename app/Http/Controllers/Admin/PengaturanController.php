@@ -40,7 +40,7 @@ class PengaturanController extends Controller
     PengaturanUmum::setValue('link_wa_umum', $request->link_wa_umum ?? '');
 
     return redirect()->route('admin.pengaturan.index')
-        ->with('success', '✅ Pengaturan umum berhasil disimpan!');
+        ->with('success', 'Pengaturan umum berhasil disimpan!');
 }
 
     public function update(Request $request, PengaturanSpmb $pengaturan)
@@ -53,7 +53,6 @@ class PengaturanController extends Controller
             'biaya_pendaftaran'     => 'required|numeric|min:0',
             'link_google_form'      => 'nullable|url',
             'link_grup_wa'          => 'nullable|url',
-            'is_aktif'              => 'nullable|boolean',
             'keterangan'            => 'nullable|string',
             'link_wa_umum'          => 'nullable|url',
         ]);
@@ -66,7 +65,6 @@ class PengaturanController extends Controller
             'biaya_pendaftaran'  => $request->biaya_pendaftaran,
             'link_google_form'   => $request->link_google_form,
             'link_grup_wa'       => $request->link_grup_wa,
-            'is_aktif'           => $request->boolean('is_aktif'),
             'keterangan'         => $request->keterangan,
         ]);
 
@@ -77,18 +75,8 @@ class PengaturanController extends Controller
 
         return back()->with(
             'success',
-            '✅ Pengaturan ' . $pengaturan->jenjang . ' berhasil disimpan!'
+            'Pengaturan ' . $pengaturan->jenjang . ' berhasil disimpan!'
         );
     }
 
-    public function toggleAktif(Request $request, string $jenjang)
-    {
-        $pengaturan = PengaturanSpmb::where('jenjang', $jenjang)->firstOrFail();
-        $pengaturan->update(['is_aktif' => !$pengaturan->is_aktif]);
-
-        return back()->with(
-            'success',
-            'Status PPDB ' . $jenjang . ' berhasil diperbarui.'
-        );
-    }
 }

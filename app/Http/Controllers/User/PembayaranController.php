@@ -17,14 +17,34 @@ class PembayaranController extends Controller
     // 2. WAJIB: Gunakan trait agar $this->authorize() berfungsi
     use AuthorizesRequests;
 
+    public function fileBukti(Request $request, Pembayaran $pembayaran)
+    {
+        $user = $request->user();
+        abort_unless(
+            $user->role === 'admin' || $pembayaran->pendaftaran->user_id === $user->id,
+            403
+        );
+
+        $storage = Storage::disk('public');
+        abort_unless($storage->exists($pembayaran->bukti_file), 404);
+
+        return $storage->response(
+            $pembayaran->bukti_file,
+            basename($pembayaran->bukti_file),
+            [
+                'Content-Type' => $storage->mimeType($pembayaran->bukti_file) ?: 'application/octet-stream',
+                'Cache-Control' => 'private, no-store, max-age=0',
+                'X-Content-Type-Options' => 'nosniff',
+            ]
+        );
+    }
+
     public function show(Pendaftaran $pendaftaran)
     {
         // Sekarang ini tidak akan merah/error lagi
         $this->authorize('view', $pendaftaran);
 
-        $pengaturan = PengaturanSpmb::aktif()
-            ->where('jenjang', $pendaftaran->jenjang)
-            ->first();
+        $pengaturan = PengaturanSpmb::terbaruPerJenjang()->get($pendaftaran->jenjang);
 
         // 2. PERBAIKAN: Ambil data bank aktif menggunakan scopeAktif yang sudah kamu buat
         $banks = Bank::aktif()->get();
@@ -50,9 +70,7 @@ class PembayaranController extends Controller
 
         // Ambil nominal resmi dari pengaturan sekolah untuk jenjang pendaftaran ini.
         // Sumber kebenaran SATU-SATUNYA ada di sini, bukan dari form.
-        $pengaturan = PengaturanSpmb::aktif()
-            ->where('jenjang', $pendaftaran->jenjang)
-            ->first();
+        $pengaturan = PengaturanSpmb::terbaruPerJenjang()->get($pendaftaran->jenjang);
 
         abort_if(!$pengaturan || is_null($pengaturan->biaya_pendaftaran), 500,
             'Biaya pendaftaran untuk jenjang ini belum diatur oleh admin.');
@@ -75,6 +93,6 @@ class PembayaranController extends Controller
         );
 
         return redirect()->route('user.pembayaran.show', $pendaftaran)
-            ->with('success', '✅ Bukti pembayaran berhasil diunggah! Menunggu verifikasi admin.');
+            ->with('success', 'Bukti pembayaran berhasil diunggah! Menunggu verifikasi admin.');
         }
 }

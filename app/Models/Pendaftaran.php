@@ -43,11 +43,12 @@ class Pendaftaran extends Model
 
         static::creating(function ($pendaftaran) {
             // 1. Auto-ambil tahun ajaran dari pengaturan yang aktif sesuai jenjang
-            $pengaturan = \App\Models\PengaturanSpmb::aktif()
-                ->where('jenjang', $pendaftaran->jenjang)
-                ->first();
+            $pengaturan = \App\Models\PengaturanSpmb::terbaruPerJenjang()
+                ->get($pendaftaran->jenjang);
 
-            $pendaftaran->tahun_ajaran = $pengaturan?->tahun_ajaran ?? date('Y') . '/' . (date('Y') + 1);
+            $pendaftaran->tahun_ajaran = $pendaftaran->tahun_ajaran
+                ?? $pengaturan?->tahun_ajaran
+                ?? date('Y') . '/' . (date('Y') + 1);
 
             // 2. Generate nomor pendaftaran jika masih kosong
             if (empty($pendaftaran->nomor_pendaftaran)) {

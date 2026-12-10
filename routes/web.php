@@ -23,6 +23,8 @@ use App\Http\Controllers\Admin\ProfilAdminController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\KepalaSekolah\KepalaSekolahController;
+use App\Http\Controllers\KepalaSekolah\ManajemenAdminController;
+use App\Http\Controllers\KepalaSekolah\ProfilController as ProfilKepalaSekolahController;
 use App\Http\Controllers\Admin\LaporanController;
 
 // ── Halaman Utama ──
@@ -45,6 +47,12 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->middleware('auth')->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/dokumen/{dokumen}/file', [DokumenController::class, 'file'])->name('dokumen.file');
+    Route::get('/pendaftaran/{pendaftaran}/dokumen/download', [DokumenController::class, 'downloadAll'])->name('dokumen.download-all');
+    Route::get('/pembayaran/{pembayaran}/bukti', [PembayaranController::class, 'fileBukti'])->name('pembayaran.bukti');
+});
 
 
 // ============================================================
@@ -109,10 +117,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/profil', [ProfilAdminController::class, 'show'])->name('profil.show');
     Route::put('/profil', [ProfilAdminController::class, 'update'])->name('profil.update');
     Route::put('/profil/password', [ProfilAdminController::class, 'updatePassword'])->name('profil.password');
-    Route::get('/profil-admin', [AdminDashboard::class, 'editProfil'])->name('manajemen-admin.edit');
 
     // ── Data Pendaftar (CRUD) ──
-    Route::resource('pendaftaran', PendaftaranAdminController::class);
+    Route::resource('pendaftaran', PendaftaranAdminController::class)
+        ->except(['create', 'store']);
 
     // ── Verifikasi ──
     Route::post('/verifikasi/pembayaran/{pembayaran}', [VerifikasiController::class, 'pembayaran'])->name('verifikasi.pembayaran');
@@ -157,4 +165,9 @@ Route::middleware(['auth', 'verified', 'kepala_sekolah'])->prefix('kepala-sekola
     Route::get('/dashboard', [KepalaSekolahController::class, 'dashboard'])->name('dashboard');
     Route::get('/data-pendaftar', [KepalaSekolahController::class, 'dataPendaftar'])->name('pendaftar');
     Route::get('/export-excel', [LaporanController::class, 'exportExcel'])->name('export');
+    Route::get('/profil', [ProfilKepalaSekolahController::class, 'show'])->name('profil.show');
+    Route::put('/profil', [ProfilKepalaSekolahController::class, 'update'])->name('profil.update');
+    Route::put('/profil/password', [ProfilKepalaSekolahController::class, 'updatePassword'])->name('profil.password');
+    Route::patch('/pengaturan/{pengaturan}/toggle', [KepalaSekolahController::class, 'togglePendaftaran'])->name('pengaturan.toggle');
+    Route::resource('manajemen-admin', ManajemenAdminController::class)->except(['show']);
 });

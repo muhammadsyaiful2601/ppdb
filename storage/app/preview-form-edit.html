@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Formulir - SD IT NURUL UMMAH TIGO JANGKO</title>
+    <link rel="icon" type="image/png" href="http://spmb-sditnurulummahtigojangko.test/storage/logo.jpeg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emerald: {
+                            50: '#ECFDF5',
+                            700: '#0F766E',
+                        },
+                        slate: {
+                            50: '#F8FAFC',
+                            100: '#F1F5F9',
+                            200: '#E2E8F0',
+                            500: '#64748B',
+                            600: '#475569',
+                            900: '#0F172A',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Figtree', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        xs: '0 1px 2px 0 rgb(15 23 42 / 0.05)',
+                    },
+                    backdropBlur: {
+                        xs: '2px',
+                    },
+                }
+            }
+        }
+    </script>
+    </head>
+
+<body class="bg-slate-50 text-slate-900 font-sans antialiased">
+
+    
+    
+    <div class="min-h-screen flex flex-col md:flex-row bg-slate-50">
+
+        
+        <aside class="w-full md:w-64 shrink-0 md:sticky md:top-0 md:h-screen flex flex-col justify-between bg-white border-b md:border-b-0 md:border-r border-slate-200 z-20"
+               aria-label="Sidebar navigasi">
+
+            
+            <div class="flex items-center gap-3 px-5 py-5 border-b border-slate-200 shrink-0">
+                <div class="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-700 font-bold text-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm font-semibold text-slate-900 leading-tight truncate">PPDB Online</h1>
+                    <p class="text-xs text-slate-500 leading-tight truncate">SD IT Nurul Ummah</p>
+                </div>
+            </div>
+
+            
+            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+
+                
+                                    <a href="http://spmb-sditnurulummahtigojangko.test/user/dashboard"
+                        class="text-slate-600 hover:bg-slate-100 hover:text-slate-900
+                        flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors">
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        </svg>
+                        Dashboard
+                    </a>
+                    <a href="http://spmb-sditnurulummahtigojangko.test/user/pendaftaran"
+                        class="text-slate-600 hover:bg-slate-100 hover:text-slate-900
+                        flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors">
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        Pendaftaran Saya
+                    </a>
+                    <a href="http://spmb-sditnurulummahtigojangko.test/user/notifikasi"
+                        class="text-slate-600 hover:bg-slate-100 hover:text-slate-900
+                        flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors">
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                        </svg>
+                        Notifikasi
+                                            </a>
+                            </nav>
+
+            
+            <div class="shrink-0 border-t border-slate-200 p-4 bg-slate-50/50">
+                <a href="http://spmb-sditnurulummahtigojangko.test/user/profil"
+                   class="flex items-center gap-3 px-2 py-2.5 rounded-lg hover:bg-slate-100 transition-colors group">
+                    <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-semibold text-xs shrink-0 group-hover:bg-emerald-200 transition-colors">
+                        O
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-sm font-medium text-slate-900 truncate">Orang Tua Contoh</div>
+                        <div class="text-xs text-slate-500 truncate">
+                                                            Pendaftar
+                                                    </div>
+                    </div>
+                    <svg class="w-4 h-4 text-slate-400 shrink-0 group-hover:text-emerald-600 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15 3h6v6"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M10 14L21 3"></path>
+                    </svg>
+                </a>
+
+                <form action="http://spmb-sditnurulummahtigojangko.test/logout" method="POST" class="mt-1">
+                    <input type="hidden" name="_token" value="Rc7q9KhS8ATIwgicHLlQPlMMbCSnutECKb5g6W11" autocomplete="off">                    <button type="submit"
+                        class="w-full flex items-center gap-2 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-600 rounded-lg transition-colors">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M16 17l5-5-5-5"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M21 12H9"></path>
+                        </svg>
+                        Logout
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        
+        <main class="flex-1 min-w-0 p-6 lg:p-8 bg-slate-50" id="main-content">
+            
+            
+                                                                                                                            
+                
+    
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div class="min-w-0">
+            <div class="flex items-center gap-3 flex-wrap">
+                <h1 class="text-2xl font-bold text-slate-900">Edit Formulir &amp; Berkas</h1>
+                                    <span class="inline-flex items-center rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-xs font-semibold text-slate-500">
+                        #SDIT-2026-00001
+                    </span>
+                            </div>
+            <p class="text-sm text-slate-500 mt-1">
+                Isi data siswa, orang tua, dan upload berkas dengan lengkap dan benar
+            </p>
+        </div>
+
+        <a href="http://spmb-sditnurulummahtigojangko.test/user/pendaftaran"
+           class="inline-flex items-center gap-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium px-4 py-2 rounded-lg text-sm transition shrink-0 self-start sm:self-auto">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 19-7-7 7-7"></path>
+                <path d="M19 12H5"></path>
+            </svg>
+            Kembali
+        </a>
+    </div>
+
+    <form action="http://spmb-sditnurulummahtigojangko.test/user/pendaftaran/1"
+          method="POST"
+          enctype="multipart/form-data"
+          id="mainForm">
+        <input type="hidden" name="_token" value="Rc7q9KhS8ATIwgicHLlQPlMMbCSnutECKb5g6W11" autocomplete="off">         <input type="hidden" name="_method" value="PUT"> 
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+
+            
+            <div class="h-1 w-full bg-slate-100">
+                <div class="h-full bg-emerald-500 transition-all duration-300" id="progressFill" style="width:33%"></div>
+            </div>
+
+            
+            <div class="border-b border-slate-200 bg-slate-50/70 px-4 sm:px-6 py-4">
+                <div class="grid grid-cols-3 gap-2 sm:gap-4">
+                    <button type="button" id="tabn-0" onclick="goTab(0)"
+                            class="tab-nav-btn flex flex-col sm:flex-row items-center gap-1.5 sm:gap-3 rounded-xl px-1.5 sm:px-3 py-2 text-center sm:text-left transition hover:bg-white/70">
+                        <span id="circle-0"
+                              class="w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold shrink-0 transition bg-emerald-600 border-emerald-600 text-white ring-4 ring-emerald-100">
+                            1
+                        </span>
+                        <span class="min-w-0">
+                            <span class="hidden sm:block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Langkah 1</span>
+                            <span id="label-0" class="block text-[11px] sm:text-sm font-semibold text-slate-900 leading-tight">Data Siswa</span>
+                        </span>
+                    </button>
+
+                    <button type="button" id="tabn-1" onclick="goTab(1)"
+                            class="tab-nav-btn flex flex-col sm:flex-row items-center gap-1.5 sm:gap-3 rounded-xl px-1.5 sm:px-3 py-2 text-center sm:text-left transition hover:bg-white/70">
+                        <span id="circle-1"
+                              class="w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold shrink-0 transition bg-white border-slate-200 text-slate-400">
+                            2
+                        </span>
+                        <span class="min-w-0">
+                            <span class="hidden sm:block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Langkah 2</span>
+                            <span id="label-1" class="block text-[11px] sm:text-sm font-semibold text-slate-500 leading-tight">Data Orang Tua</span>
+                        </span>
+                    </button>
+
+                    <button type="button" id="tabn-2" onclick="goTab(2)"
+                            class="tab-nav-btn flex flex-col sm:flex-row items-center gap-1.5 sm:gap-3 rounded-xl px-1.5 sm:px-3 py-2 text-center sm:text-left transition hover:bg-white/70">
+                        <span id="circle-2"
+                              class="w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold shrink-0 transition bg-white border-slate-200 text-slate-400">
+                            3
+                        </span>
+                        <span class="min-w-0">
+                            <span class="hidden sm:block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Langkah 3</span>
+                            <span id="label-2" class="block text-[11px] sm:text-sm font-semibold text-slate-500 leading-tight">Upload Berkas</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            
+            <div class="tab-pane p-5 sm:p-6" id="tab-0">
+
+                
+                
+                <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <h2 class="text-sm font-semibold text-slate-900">Data Calon Siswa</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="nama_siswa" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Nama Lengkap Siswa <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" name="nama_siswa" id="nama_siswa"
+                               class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2 border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20"
+                               value="Aisyah Putri Ramadhani"
+                               placeholder="Sesuai akta kelahiran" required>
+                                            </div>
+
+                    <div>
+                        <label for="jenis_kelamin" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Jenis Kelamin <span class="text-rose-500">*</span>
+                        </label>
+                        <select name="jenis_kelamin" id="jenis_kelamin" class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2 border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20" required>
+                            <option value="">Pilih...</option>
+                            <option value="L" >Laki-laki</option>
+                            <option value="P" selected>Perempuan</option>
+                        </select>
+                                            </div>
+
+                    <div>
+                        <label for="tempat_lahir" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Tempat Lahir <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" name="tempat_lahir" id="tempat_lahir"
+                               class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2 border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20"
+                               value="Bandar Lampung"
+                               placeholder="Kota/kabupaten kelahiran" required>
+                                            </div>
+
+                    <div>
+                        <label for="tanggal_lahir" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Tanggal Lahir <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="date" name="tanggal_lahir" id="tanggal_lahir"
+                               class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2 border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20"
+                               value="2019-05-14" required>
+                                            </div>
+
+                    <div>
+                        <label for="agama" class="block text-sm font-medium text-slate-700 mb-1.5">Agama</label>
+                        <input type="text" name="agama" id="agama"
+                               class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-600 outline-none transition"
+                               value="Islam" readonly>
+                    </div>
+
+                    <div>
+                        <label for="asal_sekolah" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Asal Sekolah <span class="text-xs font-normal text-slate-400">(opsional)</span>
+                        </label>
+                        <input type="text" name="asal_sekolah" id="asal_sekolah"
+                               class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2 border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20"
+                               value="TK Nurul Ummah"
+                               placeholder="Kosongkan jika belum sekolah">
+                                            </div>
+
+                    <div class="md:col-span-2">
+                        <label for="alamat" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Alamat Lengkap <span class="text-rose-500">*</span>
+                        </label>
+                        <textarea name="alamat" id="alamat" rows="3"
+                                  class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2 border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20 resize-y"
+                                  placeholder="Jalan, RT/RW, desa/kelurahan, kecamatan, kabupaten/kota"
+                                  required>Jl. Raya Tigo Jangko, Kabupaten Tanggamus</textarea>
+                                            </div>
+                </div>
+            </div>
+
+            
+            <div class="tab-pane p-5 sm:p-6 hidden" id="tab-1">
+                <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <h2 class="text-sm font-semibold text-slate-900">Data Orang Tua / Wali</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="nama_ayah" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Nama Ayah <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" name="nama_ayah" id="nama_ayah"
+                               class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2 border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20"
+                               value="Ahmad Fauzi"
+                               placeholder="Nama lengkap ayah" required>
+                                            </div>
+
+                    <div>
+                        <label for="nama_ibu" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Nama Ibu <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" name="nama_ibu" id="nama_ibu"
+                               class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2 border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20"
+                               value="Siti Aminah"
+                               placeholder="Nama lengkap ibu" required>
+                                            </div>
+
+                    <div>
+                        <label for="no_hp_ortu" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            No. HP / WhatsApp <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm text-slate-500">+62</span>
+                            <input type="text" name="no_hp_ortu" id="no_hp_ortu"
+                                   class="w-full rounded-lg border bg-white pl-12 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2 border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20"
+                                   value="82285337920"
+                                   placeholder="81234567890" required>
+                        </div>
+                                            </div>
+
+                    <div>
+                        <label for="pekerjaan_ayah" class="block text-sm font-medium text-slate-700 mb-1.5">Pekerjaan Ayah</label>
+                        <input type="text" name="pekerjaan_ayah" id="pekerjaan_ayah"
+                               class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2 border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20"
+                               value=""
+                               placeholder="Wiraswasta, PNS, dll.">
+                                            </div>
+
+                    <div>
+                        <label for="pekerjaan_ibu" class="block text-sm font-medium text-slate-700 mb-1.5">Pekerjaan Ibu</label>
+                        <input type="text" name="pekerjaan_ibu" id="pekerjaan_ibu"
+                               class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2 border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20"
+                               value=""
+                               placeholder="IRT, Guru, dll.">
+                                            </div>
+
+                    <div class="md:col-span-2">
+                        <label for="alamat_ortu" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Alamat Orang Tua
+                            <span class="text-xs font-normal text-slate-400">(opsional, jika berbeda dengan alamat siswa)</span>
+                        </label>
+                        <textarea name="alamat_ortu" id="alamat_ortu" rows="3"
+                                  class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2 border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20 resize-y"
+                                  placeholder="Kosongkan jika sama dengan alamat siswa"></textarea>
+                                            </div>
+                </div>
+            </div>
+
+            
+            <div class="tab-pane p-5 sm:p-6 hidden" id="tab-2">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 mb-4 pb-2 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path>
+                        </svg>
+                        <h2 class="text-sm font-semibold text-slate-900">Upload Berkas Persyaratan</h2>
+                    </div>
+                    <span class="text-xs text-slate-500">JPG / PNG / PDF · maks. 2 MB per file</span>
+                </div>
+
+                
+                                                        <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 mb-5 flex items-center gap-4">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-semibold text-slate-800">
+                                Kelengkapan Berkas — SDIT
+                            </p>
+                            <div class="h-2 w-full rounded-full bg-slate-200 overflow-hidden mt-2">
+                                <div class="h-full rounded-full transition-all duration-300 bg-emerald-500"
+                                     style="width: 100%"></div>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1.5">
+                                3/3 berkas wajib diunggah
+                                 · 1 diterima admin                             </p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-2xl font-bold text-emerald-600">
+                                100%
+                            </div>
+                            <div class="text-[11px] text-slate-500">lengkap</div>
+                        </div>
+                    </div>
+                
+                
+                
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="uploadGrid"
+                     style="">
+
+                    
+                                            
+                        <div class="dokumen-upload-item rounded-xl border border-slate-200 bg-white p-4"
+                             data-jenjang="SDIT"
+                             >
+
+                            
+                            <div class="flex items-start justify-between gap-3 mb-1">
+                                <div class="flex items-start gap-2 min-w-0">
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <path d="M14 2v6h6"></path>
+                                    </svg>
+                                    <span class="text-sm font-semibold text-slate-800">Akta Kelahiran</span>
+                                </div>
+                                                                    <span class="inline-flex items-center rounded-md border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 shrink-0">
+                                        Wajib
+                                    </span>
+                                                            </div>
+                            <p class="text-xs text-slate-500 mb-3">Scan/foto akta kelahiran yang jelas. Format JPG, PNG, atau PDF.</p>
+
+                            
+                                                            <div class="mb-3 rounded-lg border px-3 py-2 flex items-center gap-2
+                                            border-emerald-200 bg-emerald-50">
+                                    <svg class="w-4 h-4 shrink-0 text-emerald-600"
+                                         fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                                                    <circle cx="12" cy="12" r="9"></circle>
+                                            <path d="m8.5 12.5 2.5 2.5 4.5-5"></path>
+                                                                            </svg>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-xs font-semibold
+                                                  text-emerald-800">
+                                            akte_kelahiran_aisyah.pdf
+                                        </p>
+                                        <p class="text-[11px]
+                                                  text-emerald-600">
+                                            - ·
+                                                                                            Diterima admin
+                                                                                    </p>
+                                    </div>
+                                                                    </div>
+                            
+                            
+                                                            
+                                <div class="rounded-xl border-2 border-emerald-200 bg-emerald-50/60 p-5 text-center">
+                                    <div class="w-10 h-10 rounded-lg bg-white border border-emerald-200 flex items-center justify-center mx-auto mb-2">
+                                        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+                                            <path d="m9 12 2 2 4-4"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-xs font-semibold text-emerald-700">Sudah Diverifikasi</p>
+                                    <p class="text-[11px] text-emerald-600 mt-0.5">Tidak dapat diganti</p>
+                                </div>
+                                                    </div>
+                                            
+                        <div class="dokumen-upload-item rounded-xl border border-slate-200 bg-white p-4"
+                             data-jenjang="SDIT"
+                             >
+
+                            
+                            <div class="flex items-start justify-between gap-3 mb-1">
+                                <div class="flex items-start gap-2 min-w-0">
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <path d="M14 2v6h6"></path>
+                                    </svg>
+                                    <span class="text-sm font-semibold text-slate-800">Kartu Keluarga (KK)</span>
+                                </div>
+                                                                    <span class="inline-flex items-center rounded-md border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 shrink-0">
+                                        Wajib
+                                    </span>
+                                                            </div>
+                            <p class="text-xs text-slate-500 mb-3">Scan/foto KK yang memuat nama calon siswa.</p>
+
+                            
+                                                            <div class="mb-3 rounded-lg border px-3 py-2 flex items-center gap-2
+                                            border-amber-200 bg-amber-50">
+                                    <svg class="w-4 h-4 shrink-0 text-amber-600"
+                                         fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                                                    <circle cx="12" cy="12" r="9"></circle>
+                                            <path d="M12 7v5l3 2"></path>
+                                                                            </svg>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-xs font-semibold
+                                                  text-amber-800">
+                                            kartu_keluarga_aisyah.pdf
+                                        </p>
+                                        <p class="text-[11px]
+                                                  text-amber-700">
+                                            - ·
+                                                                                            Menunggu verifikasi admin
+                                                                                    </p>
+                                    </div>
+                                                                            <a href="http://spmb-sditnurulummahtigojangko.test/storage/dokumen/1/kartu_keluarga.pdf" target="_blank" rel="noopener"
+                                           class="shrink-0 rounded-md p-1 hover:bg-white/60 transition"
+                                           title="Lihat file">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                            </svg>
+                                        </a>
+                                                                    </div>
+                            
+                            
+                                                            
+                                <div class="relative overflow-hidden rounded-xl border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50/50 p-5 transition border-emerald-500 bg-emerald-50/50"
+                                     id="box-kartu_keluarga"
+                                     ondragover="event.preventDefault();this.classList.add('border-emerald-500','bg-emerald-50/50')"
+                                     ondragleave="this.classList.remove('border-emerald-500','bg-emerald-50/50')"
+                                     ondrop="handleDrop(event,'kartu_keluarga')">
+
+                                    <input type="file"
+                                           name="dokumen[kartu_keluarga]"
+                                           id="file-kartu_keluarga"
+                                           accept=".jpg,.jpeg,.png,.pdf"
+                                           class="absolute inset-0 z-0 w-full h-full opacity-0 cursor-pointer"
+                                           onchange="previewFile(this,'kartu_keluarga')">
+
+                                    <div class="relative z-10 pointer-events-none text-center">
+                                        
+                                        <div id="placeholder-kartu_keluarga" style="display:none">
+                                            <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center mx-auto mb-2">
+                                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                                    <path d="m17 8-5-5-5 5"></path>
+                                                    <path d="M12 3v12"></path>
+                                                </svg>
+                                            </div>
+                                            <p class="text-xs font-semibold text-slate-700">Klik atau seret file ke sini</p>
+                                            <p class="text-[11px] text-slate-400 mt-0.5">JPG · PNG · PDF · Maks 2MB</p>
+                                        </div>
+
+                                        
+                                        <div id="preview-kartu_keluarga" style="">
+                                            <div class="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-left">
+                                                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                                    <path d="M14 2v6h6"></path>
+                                                    <path d="m9 15 2 2 4-4"></path>
+                                                </svg>
+                                                <span class="min-w-0 flex-1">
+                                                    <span id="fname-kartu_keluarga" class="block truncate text-xs font-semibold text-emerald-800">
+                                                        kartu_keluarga_aisyah.pdf
+                                                    </span>
+                                                    <span id="fsize-kartu_keluarga" class="block text-[11px] text-emerald-600">
+                                                        -
+                                                    </span>
+                                                </span>
+                                                <button type="button"
+                                                        onclick="hapusFile('kartu_keluarga')"
+                                                        class="pointer-events-auto shrink-0 rounded-md p-1 text-rose-500 hover:bg-white/70 hover:text-rose-600 transition"
+                                                        aria-label="Hapus file">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <circle cx="12" cy="12" r="9"></circle>
+                                                        <path d="m15 9-6 6"></path>
+                                                        <path d="m9 9 6 6"></path>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                                                                            <p class="text-[11px] text-slate-400 mt-1.5">Klik untuk ganti file</p>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                                                    </div>
+                                            
+                        <div class="dokumen-upload-item rounded-xl border border-slate-200 bg-white p-4"
+                             data-jenjang="SDIT"
+                             >
+
+                            
+                            <div class="flex items-start justify-between gap-3 mb-1">
+                                <div class="flex items-start gap-2 min-w-0">
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <path d="M14 2v6h6"></path>
+                                    </svg>
+                                    <span class="text-sm font-semibold text-slate-800">Pas Foto (3×4)</span>
+                                </div>
+                                                                    <span class="inline-flex items-center rounded-md border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 shrink-0">
+                                        Wajib
+                                    </span>
+                                                            </div>
+                            <p class="text-xs text-slate-500 mb-3">Foto terbaru, latar merah/biru, berpakaian rapi. Format JPG atau PNG.</p>
+
+                            
+                                                            <div class="mb-3 rounded-lg border px-3 py-2 flex items-center gap-2
+                                            border-rose-200 bg-rose-50">
+                                    <svg class="w-4 h-4 shrink-0 text-rose-600"
+                                         fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                                                    <circle cx="12" cy="12" r="9"></circle>
+                                            <path d="m15 9-6 6"></path>
+                                            <path d="m9 9 6 6"></path>
+                                                                            </svg>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-xs font-semibold
+                                                  text-rose-800">
+                                            pas_foto_aisyah.pdf
+                                        </p>
+                                        <p class="text-[11px]
+                                                  text-rose-600">
+                                            - ·
+                                                                                            Ditolak: Foto buram, mohon unggah ulang.
+                                                                                    </p>
+                                    </div>
+                                                                            <a href="http://spmb-sditnurulummahtigojangko.test/storage/dokumen/1/pas_foto.pdf" target="_blank" rel="noopener"
+                                           class="shrink-0 rounded-md p-1 hover:bg-white/60 transition"
+                                           title="Lihat file">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                            </svg>
+                                        </a>
+                                                                    </div>
+                            
+                            
+                                                            
+                                <div class="relative overflow-hidden rounded-xl border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50/50 p-5 transition border-emerald-500 bg-emerald-50/50"
+                                     id="box-pas_foto"
+                                     ondragover="event.preventDefault();this.classList.add('border-emerald-500','bg-emerald-50/50')"
+                                     ondragleave="this.classList.remove('border-emerald-500','bg-emerald-50/50')"
+                                     ondrop="handleDrop(event,'pas_foto')">
+
+                                    <input type="file"
+                                           name="dokumen[pas_foto]"
+                                           id="file-pas_foto"
+                                           accept=".jpg,.jpeg,.png,.pdf"
+                                           class="absolute inset-0 z-0 w-full h-full opacity-0 cursor-pointer"
+                                           onchange="previewFile(this,'pas_foto')">
+
+                                    <div class="relative z-10 pointer-events-none text-center">
+                                        
+                                        <div id="placeholder-pas_foto" style="display:none">
+                                            <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center mx-auto mb-2">
+                                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                                    <path d="m17 8-5-5-5 5"></path>
+                                                    <path d="M12 3v12"></path>
+                                                </svg>
+                                            </div>
+                                            <p class="text-xs font-semibold text-slate-700">Klik atau seret file ke sini</p>
+                                            <p class="text-[11px] text-slate-400 mt-0.5">JPG · PNG · PDF · Maks 2MB</p>
+                                        </div>
+
+                                        
+                                        <div id="preview-pas_foto" style="">
+                                            <div class="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-left">
+                                                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                                    <path d="M14 2v6h6"></path>
+                                                    <path d="m9 15 2 2 4-4"></path>
+                                                </svg>
+                                                <span class="min-w-0 flex-1">
+                                                    <span id="fname-pas_foto" class="block truncate text-xs font-semibold text-emerald-800">
+                                                        pas_foto_aisyah.pdf
+                                                    </span>
+                                                    <span id="fsize-pas_foto" class="block text-[11px] text-emerald-600">
+                                                        -
+                                                    </span>
+                                                </span>
+                                                <button type="button"
+                                                        onclick="hapusFile('pas_foto')"
+                                                        class="pointer-events-auto shrink-0 rounded-md p-1 text-rose-500 hover:bg-white/70 hover:text-rose-600 transition"
+                                                        aria-label="Hapus file">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <circle cx="12" cy="12" r="9"></circle>
+                                                        <path d="m15 9-6 6"></path>
+                                                        <path d="m9 9 6 6"></path>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                                                                            <p class="text-[11px] text-slate-400 mt-1.5">Klik untuk ganti file</p>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                                                    </div>
+                                            
+                        <div class="dokumen-upload-item rounded-xl border border-slate-200 bg-white p-4"
+                             data-jenjang="SDIT"
+                             >
+
+                            
+                            <div class="flex items-start justify-between gap-3 mb-1">
+                                <div class="flex items-start gap-2 min-w-0">
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <path d="M14 2v6h6"></path>
+                                    </svg>
+                                    <span class="text-sm font-semibold text-slate-800">Rapor TK / PAUD</span>
+                                </div>
+                                                                    <span class="inline-flex items-center rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500 shrink-0">
+                                        Opsional
+                                    </span>
+                                                            </div>
+                            <p class="text-xs text-slate-500 mb-3">Rapor TK/PAUD jika tersedia. Tidak wajib jika belum bersekolah.</p>
+
+                            
+                            
+                            
+                                                            
+                                <div class="relative overflow-hidden rounded-xl border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50/50 p-5 transition "
+                                     id="box-rapor_tk"
+                                     ondragover="event.preventDefault();this.classList.add('border-emerald-500','bg-emerald-50/50')"
+                                     ondragleave="this.classList.remove('border-emerald-500','bg-emerald-50/50')"
+                                     ondrop="handleDrop(event,'rapor_tk')">
+
+                                    <input type="file"
+                                           name="dokumen[rapor_tk]"
+                                           id="file-rapor_tk"
+                                           accept=".jpg,.jpeg,.png,.pdf"
+                                           class="absolute inset-0 z-0 w-full h-full opacity-0 cursor-pointer"
+                                           onchange="previewFile(this,'rapor_tk')">
+
+                                    <div class="relative z-10 pointer-events-none text-center">
+                                        
+                                        <div id="placeholder-rapor_tk" style="">
+                                            <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center mx-auto mb-2">
+                                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                                    <path d="m17 8-5-5-5 5"></path>
+                                                    <path d="M12 3v12"></path>
+                                                </svg>
+                                            </div>
+                                            <p class="text-xs font-semibold text-slate-700">Klik atau seret file ke sini</p>
+                                            <p class="text-[11px] text-slate-400 mt-0.5">JPG · PNG · PDF · Maks 2MB</p>
+                                        </div>
+
+                                        
+                                        <div id="preview-rapor_tk" style="display:none">
+                                            <div class="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-left">
+                                                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                                    <path d="M14 2v6h6"></path>
+                                                    <path d="m9 15 2 2 4-4"></path>
+                                                </svg>
+                                                <span class="min-w-0 flex-1">
+                                                    <span id="fname-rapor_tk" class="block truncate text-xs font-semibold text-emerald-800">
+                                                        
+                                                    </span>
+                                                    <span id="fsize-rapor_tk" class="block text-[11px] text-emerald-600">
+                                                        
+                                                    </span>
+                                                </span>
+                                                <button type="button"
+                                                        onclick="hapusFile('rapor_tk')"
+                                                        class="pointer-events-auto shrink-0 rounded-md p-1 text-rose-500 hover:bg-white/70 hover:text-rose-600 transition"
+                                                        aria-label="Hapus file">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <circle cx="12" cy="12" r="9"></circle>
+                                                        <path d="m15 9-6 6"></path>
+                                                        <path d="m9 9 6 6"></path>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                                                                    </div>
+                                    </div>
+                                </div>
+                                                    </div>
+                    
+                </div>
+            </div>
+
+            
+            <div class="px-5 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div id="stepInfo" class="text-xs font-medium text-slate-500">Langkah 1 dari 3</div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btnPrev" onclick="prevTab()" style="display:none"
+                            class="inline-flex items-center gap-2 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-medium transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m12 19-7-7 7-7"></path>
+                            <path d="M19 12H5"></path>
+                        </svg>
+                        Sebelumnya
+                    </button>
+
+                    <button type="button" id="btnNext" onclick="nextTab()"
+                            class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-xs transition">
+                        Selanjutnya
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12h14"></path>
+                            <path d="m12 5 7 7-7 7"></path>
+                        </svg>
+                    </button>
+
+                                            <a href="http://spmb-sditnurulummahtigojangko.test/user/pendaftaran/1/preview"
+                           id="btnPreviewSubmit"
+                           style="display:none"
+                           class="inline-flex items-center gap-2 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 px-4 py-2.5 rounded-lg text-sm font-medium transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            Preview &amp; Kirim
+                        </a>
+                    
+                    <button type="submit" id="btnSimpan" style="display:none"
+                            class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-xs transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path>
+                            <path d="M17 21v-8H7v8"></path>
+                            <path d="M7 3v5h8"></path>
+                        </svg>
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </form>
+        </main>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            function dismissAlert(alertBox) {
+                if (!alertBox || alertBox.dataset.dismissed === 'true') return;
+                alertBox.dataset.dismissed = 'true';
+
+                alertBox.classList.add('opacity-0', '-translate-y-1');
+                window.setTimeout(function () {
+                    alertBox.remove();
+                }, 300);
+            }
+
+            document.addEventListener('click', function (event) {
+                var closeBtn = event.target.closest('[data-alert-close]');
+                if (!closeBtn) return;
+
+                dismissAlert(closeBtn.closest('[data-dismissible-alert]'));
+            });
+
+            document.querySelectorAll('[data-alert-autodismiss]').forEach(function (alertBox) {
+                var timer = window.setTimeout(function () {
+                    dismissAlert(alertBox);
+                }, 5000);
+
+                // Jeda hitung otomatis saat kursor berada di atas alert
+                alertBox.addEventListener('mouseenter', function () {
+                    window.clearTimeout(timer);
+                });
+            });
+        })();
+    </script>
+        <script>
+        // ══════════════════════════════════════════════
+        // STATE
+        // ══════════════════════════════════════════════
+        let currentTab = 0;
+        const totalTabs = 3;
+        // Jenjang yang dipilih (mode create)
+        let selectedJenjang = "SDIT";
+
+        const circleBase = 'w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold shrink-0 transition';
+        const circleStyles = {
+            pending: 'bg-white border-slate-200 text-slate-400',
+            active: 'bg-emerald-600 border-emerald-600 text-white ring-4 ring-emerald-100',
+            done: 'bg-emerald-50 border-emerald-200 text-emerald-600',
+        };
+        const checkIcon = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>';
+
+        function paintStep(i, state) {
+            const circle = document.getElementById('circle-' + i);
+            if (!circle) return;
+            circle.className = circleBase + ' ' + circleStyles[state];
+            circle.innerHTML = state === 'done' ? checkIcon : String(i + 1);
+
+            const label = document.getElementById('label-' + i);
+            if (label) {
+                label.classList.toggle('text-slate-900', state !== 'pending');
+                label.classList.toggle('text-slate-500', state === 'pending');
+            }
+        }
+
+        // ══════════════════════════════════════════════
+        // TAB NAVIGATION
+        // ══════════════════════════════════════════════
+        function goTab(idx) {
+            // Validasi tab 1 sebelum pindah ke tab 2 atau 3
+            if (idx > 0 && !validateTab0()) return;
+            if (idx > 1 && !validateTab1()) return;
+
+            // Sembunyikan semua tab
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.tab-nav-btn').forEach(b => b.classList.remove('active', 'done'));
+
+            // Tampilkan tab yang dipilih
+            document.getElementById('tab-' + idx).classList.remove('hidden');
+            document.getElementById('tabn-' + idx).classList.add('active');
+
+            // Update circle status
+            for (let i = 0; i < totalTabs; i++) {
+                if (i < idx) {
+                    paintStep(i, 'done');
+                    document.getElementById('tabn-' + i).classList.add('done');
+                } else if (i === idx) {
+                    paintStep(i, 'active');
+                } else {
+                    paintStep(i, 'pending');
+                }
+            }
+
+            // Progress bar
+            const persen = ((idx + 1) / totalTabs * 100).toFixed(0);
+            document.getElementById('progressFill').style.width = persen + '%';
+
+            // Footer tombol
+            document.getElementById('stepInfo').textContent = 'Langkah ' + (idx + 1) + ' dari ' + totalTabs;
+            document.getElementById('btnPrev').style.display = idx === 0 ? 'none' : '';
+            document.getElementById('btnNext').style.display = idx === totalTabs - 1 ? 'none' : '';
+            document.getElementById('btnSimpan').style.display = idx === totalTabs - 1 && 'edit' !== 'edit' ? '' : 'none';
+                        const btnPreview = document.getElementById('btnPreviewSubmit');
+            if (btnPreview) {
+                btnPreview.style.display = idx === totalTabs - 1 ? '' : 'none';
+            }
+            
+            currentTab = idx;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function nextTab() { goTab(currentTab + 1); }
+        function prevTab() { goTab(currentTab - 1); }
+
+        // ══════════════════════════════════════════════
+        // VALIDASI PER TAB
+        // ══════════════════════════════════════════════
+        function markInvalid(el) {
+            el.classList.remove('border-slate-300');
+            el.classList.add('border-rose-400', 'ring-2', 'ring-rose-100');
+        }
+
+        function clearInvalid(el) {
+            el.classList.add('border-slate-300');
+            el.classList.remove('border-rose-400', 'ring-2', 'ring-rose-100');
+        }
+
+        function checkRequired(names, pesan) {
+            let valid = true;
+            names.forEach(name => {
+                const el = document.querySelector('[name="' + name + '"]');
+                if (!el) return;
+
+                if (!el.value.trim()) {
+                    markInvalid(el);
+                    valid = false;
+                } else {
+                    clearInvalid(el);
+                }
+            });
+
+            if (!valid) {
+                alert(pesan);
+                return false;
+            }
+            return true;
+        }
+
+        function validateTab0() {
+            // Cek jenjang dipilih (mode create)
+            
+            return checkRequired(
+                ['nama_siswa', 'tanggal_lahir', 'jenis_kelamin', 'tempat_lahir', 'alamat'],
+                'Lengkapi semua field bertanda * di langkah Data Siswa.'
+            );
+        }
+
+        function validateTab1() {
+            return checkRequired(
+                ['nama_ayah', 'nama_ibu', 'no_hp_ortu'],
+                'Lengkapi semua field bertanda * di langkah Data Orang Tua.'
+            );
+        }
+
+        // ══════════════════════════════════════════════
+        // PILIH JENJANG (mode create)
+        // ══════════════════════════════════════════════
+        const cardBase = 'jenjang-card-opt relative rounded-xl border-2 p-4 text-center cursor-pointer transition';
+        const cardIdle = 'border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/30';
+        const cardSelected = 'border-emerald-600 bg-emerald-50/40';
+
+        function paintJenjangCard(card, selected) {
+            card.className = cardBase + ' ' + (selected ? cardSelected : cardIdle);
+            const check = card.querySelector('[data-check]');
+            if (check) check.classList.toggle('hidden', !selected);
+        }
+
+        function pilihJenjang(jenjang, el) {
+            // Update state
+            selectedJenjang = jenjang;
+
+            // Update visual kartu
+            document.querySelectorAll('.jenjang-card-opt').forEach(c => paintJenjangCard(c, c === el));
+
+            // Set nilai radio
+            document.querySelectorAll('.jenjang-radio').forEach(r => r.checked = r.value === jenjang);
+
+            // Tampilkan dokumen sesuai jenjang
+            filterDokumenByJenjang(jenjang);
+        }
+
+        function filterDokumenByJenjang(jenjang) {
+            const hint = document.getElementById('hintPilihJenjang');
+            const grid = document.getElementById('uploadGrid');
+
+            if (!jenjang) {
+                if (hint) hint.style.display = '';
+                if (grid) grid.style.display = 'none';
+                return;
+            }
+
+            if (hint) hint.style.display = 'none';
+            if (grid) grid.style.display = '';
+
+            document.querySelectorAll('.dokumen-upload-item').forEach(item => {
+                const jenjangList = item.dataset.jenjang.split(',');
+                item.style.display = jenjangList.includes(jenjang) ? '' : 'none';
+            });
+        }
+
+        // ══════════════════════════════════════════════
+        // UPLOAD FILE
+        // ══════════════════════════════════════════════
+        function previewFile(input, key) {
+            const file = input.files[0];
+            if (!file) return;
+
+            // Validasi ukuran 2MB
+            if (file.size > 2 * 1024 * 1024) {
+                alert('Ukuran file terlalu besar! Maksimal 2MB.\nUkuran file Anda: ' + formatBytes(file.size));
+                input.value = '';
+                return;
+            }
+
+            // Sembunyikan placeholder, tampilkan preview
+            document.getElementById('placeholder-' + key).style.display = 'none';
+            document.getElementById('preview-' + key).style.display = '';
+            document.getElementById('fname-' + key).textContent = file.name;
+            document.getElementById('fsize-' + key).textContent = formatBytes(file.size);
+
+            // Ubah tampilan box
+            const box = document.getElementById('box-' + key);
+            box.classList.add('border-emerald-500', 'bg-emerald-50/50');
+        }
+
+        function hapusFile(key) {
+            const input = document.getElementById('file-' + key);
+            if (input) input.value = '';
+
+            document.getElementById('placeholder-' + key).style.display = '';
+            document.getElementById('preview-' + key).style.display = 'none';
+
+            const box = document.getElementById('box-' + key);
+            if (box) box.classList.remove('border-emerald-500', 'bg-emerald-50/50');
+        }
+
+        function handleDrop(event, key) {
+            event.preventDefault();
+            const box = event.currentTarget;
+            box.classList.remove('border-emerald-500', 'bg-emerald-50/50');
+
+            const file = event.dataTransfer.files[0];
+            const input = document.getElementById('file-' + key);
+            if (!file || !input) return;
+
+            // Inject file ke input
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            input.files = dt.files;
+            previewFile(input, key);
+        }
+
+        function formatBytes(bytes) {
+            if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB';
+            return Math.round(bytes / 1024) + ' KB';
+        }
+
+        // ══════════════════════════════════════════════
+        // SUBMIT: Loading spinner
+        // ══════════════════════════════════════════════
+        document.getElementById('mainForm').addEventListener('submit', function (e) {
+            // Validasi tab 1 & 2 sebelum submit
+            if (!validateTab0() || !validateTab1()) {
+                e.preventDefault();
+                return;
+            }
+
+            const btn = document.getElementById('btnSimpan');
+            btn.disabled = true;
+            btn.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity="0.25"></circle><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg> Menyimpan...';
+        });
+
+        // ══════════════════════════════════════════════
+        // INIT
+        // ══════════════════════════════════════════════
+        document.addEventListener('DOMContentLoaded', function () {
+            // Mode create: filter berkas jika jenjang sudah dipilih (dari old())
+            
+            // Jika ada error validasi dari server, buka tab yang error
+                    });
+    </script>
+</body>
+</html>

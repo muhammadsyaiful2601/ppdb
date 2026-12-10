@@ -12,14 +12,8 @@ class LandingController extends Controller
         // Ambil semua konten landing page dari DB (cached)
         $konten = LandingPageContent::semuaKonten();
 
-        // Jadwal tetap dari tabel pengaturan_spmbs (sudah ada)
-        $pengaturans = PengaturanSpmb::aktif()
-            ->orderBy('jenjang')
-            ->get()
-            ->keyBy('jenjang');
-
-        // Status apakah SPMB sedang dibuka
-        $spmbDibuka = PengaturanSpmb::aktif()->exists();
+        $pengaturans = PengaturanSpmb::terbaruPerJenjang();
+        $spmbDibuka = $pengaturans->contains(fn (PengaturanSpmb $pengaturan) => $pengaturan->is_aktif);
 
         return view('landing', compact('konten', 'pengaturans', 'spmbDibuka'));
     }

@@ -11,8 +11,7 @@ class PendaftaranAdminController extends Controller
     // List semua pendaftar dengan filter
     public function index(Request $request)
     {
-        $query = Pendaftaran::with(['user', 'pembayaran', 'hasilSeleksi'])
-            ->submitted(); // Hanya yang sudah submit
+        $query = Pendaftaran::with(['user', 'pembayaran', 'hasilSeleksi']);
 
         // Filter berdasarkan jenjang
         if ($request->filled('jenjang')) {

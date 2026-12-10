@@ -2,78 +2,212 @@
 @section('title', 'Notifikasi')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h4 class="mb-0"><i class="bi bi-bell me-2"></i>Notifikasi</h4>
-    @if($notifikasis->total() > 0)
-    <form action="{{ route('user.notifikasi.baca', 'all') }}" method="POST">
-        @csrf
-        {{-- Tombol tandai semua dibaca (opsional, perlu route tambahan) --}}
-    </form>
-    @endif
-</div>
-
-@if($notifikasis->isEmpty())
-    <div class="card">
-        <div class="card-body text-center py-5">
-            <i class="bi bi-bell-slash" style="font-size:3rem;color:#ccc"></i>
-            <h5 class="mt-3 text-muted">Belum Ada Notifikasi</h5>
-            <p class="text-muted">Notifikasi dari panitia PPDB akan muncul di sini.</p>
+    {{-- ══════════════════════════════════════════════════════
+         HEADER HALAMAN
+    ════════════════════════════════════════════════════════ --}}
+    <div class="flex justify-between items-center mb-6">
+        <div class="min-w-0">
+            <h2 class="text-2xl font-bold text-slate-900">Notifikasi</h2>
+            <p class="text-sm text-slate-500 mt-1">
+                Pemberitahuan penting dan pembaruan status pendaftaran dari panitia PPDB
+            </p>
         </div>
+        @if ($notifikasis->total() > 0)
+            <form action="{{ route('user.notifikasi.baca', 'all') }}" method="POST" class="inline">
+                @csrf
+                <button type="submit"
+                        class="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3.5 py-2 rounded-lg text-xs font-medium transition shadow-xs">
+                    Tandai semua dibaca
+                </button>
+            </form>
+        @endif
     </div>
-@else
-    @foreach($notifikasis as $notif)
-    <div class="card mb-2 {{ !$notif->sudah_dibaca ? 'border-warning' : '' }}">
-        <div class="card-body py-3">
-            <div class="d-flex gap-3 align-items-start">
-                {{-- Ikon tipe notifikasi --}}
-                <div style="width:42px;height:42px;border-radius:10px;flex-shrink:0;
-                    background:{{ !$notif->sudah_dibaca ? '#fff8e1' : '#f8f9fa' }};
-                    display:flex;align-items:center;justify-content:center;font-size:1.3rem">
-                    @switch($notif->tipe)
-                        @case('pembayaran') 💳 @break
-                        @case('hasil_seleksi') 🏆 @break
-                        @case('daftar_ulang') 📝 @break
-                        @default ℹ️
-                    @endswitch
-                </div>
 
-                <div class="flex-grow-1">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            @if(!$notif->sudah_dibaca)
-                                <span class="badge bg-warning text-dark me-1" style="font-size:.65rem">BARU</span>
-                            @endif
-                            <strong>{{ $notif->judul }}</strong>
-                        </div>
-                        <small class="text-muted ms-2 flex-shrink-0">{{ $notif->created_at->format('d M Y H:i') }}</small>
-                    </div>
-                    <p class="text-muted mb-2 mt-1" style="font-size:.88rem">{{ $notif->pesan }}</p>
+    {{-- ═══════════════════════════════════════════════════════
+         WADAH UTAMA & DAFTAR NOTIFIKASI
+    ════════════════════════════════════════════════════════ --}}
+    <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
 
-                    <div class="d-flex gap-2 align-items-center">
-                        @if($notif->pendaftaran)
-                        <a href="{{ route('user.pendaftaran.status', $notif->pendaftaran) }}" class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-arrow-right me-1"></i> Lihat Pendaftaran
-                        </a>
-                        @endif
-                        @if(!$notif->sudah_dibaca)
-                        <form action="{{ route('user.notifikasi.baca', $notif) }}" method="POST">
-                            @csrf
-                            <button class="btn btn-sm btn-outline-secondary">
-                                <i class="bi bi-check2 me-1"></i> Tandai Dibaca
-                            </button>
-                        </form>
-                        @else
-                        <small class="text-muted"><i class="bi bi-check2-all me-1"></i>Dibaca {{ $notif->dibaca_at?->diffForHumans() }}</small>
-                        @endif
-                    </div>
+        {{-- Empty state --}}
+        @if ($notifikasis->isEmpty())
+            <div class="py-20 px-6 text-center flex flex-col items-center justify-center">
+                <div class="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center mb-4">
+                    <svg class="w-7 h-7 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5"
+                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
                 </div>
+                <h3 class="text-base font-bold text-slate-900">Belum Ada Notifikasi</h3>
+                <p class="text-sm text-slate-500 max-w-sm mt-1">
+                    Notifikasi dan informasi terbaru dari panitia PPDB akan muncul secara otomatis di sini.
+                </p>
             </div>
-        </div>
-    </div>
-    @endforeach
 
-    <div class="mt-3">
-        {{ $notifikasis->links() }}
+        @else
+            {{-- Daftar notifikasi --}}
+            <div class="divide-y divide-slate-100">
+                @foreach ($notifikasis as $notif)
+                <div class="p-4 {{ !$notif->sudah_dibaca ? 'bg-emerald-50/40' : 'bg-white hover:bg-slate-50/80' }} transition-colors duration-200">
+                    <div class="flex items-start gap-4">
+                        {{-- Ikon kategori --}}
+                        <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                            @switch($notif->tipe)
+                                @case('pembayaran')
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                                        <path d="M2 10h20"></path>
+                                    </svg>
+                                    @break
+                                @case('hasil_seleksi')
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9"></circle>
+                                        <path d="m9 12 2 2 4-4"></path>
+                                    </svg>
+                                    @break
+                                @case('daftar_ulang')
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <path d="M14 2v6h6"></path>
+                                    </svg>
+                                    @break
+                                @default
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <path d="M9 12l2 2 4-4"></path>
+                                    </svg>
+                                    @break
+                            @endswitch
+                        </div>
+
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-1.5">
+                                    @if (!$notif->sudah_dibaca)
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-tighter bg-emerald-100 text-emerald-800">
+                                            Baru
+                                        </span>
+                                    @endif
+                                    <span class="text-sm font-semibold text-slate-900 leading-tight">
+                                        {{ $notif->judul }}
+                                    </span>
+                                </div>
+                                @if (!$notif->sudah_dibaca)
+                                    <div class="w-2 h-2 rounded-full bg-emerald-500 shrink-0 mt-0.5"></div>
+                                @endif
+                            </div>
+                            <p class="text-sm text-slate-600 mt-0.5 leading-relaxed">
+                                {{ $notif->pesan }}
+                            </p>
+                            <div class="mt-1.5 flex items-center gap-2 text-xs text-slate-400">
+                                <span>{{ $notif->created_at->format('d M Y H:i') }}</span>
+                            </div>
+                    {{-- Aksi item --}}
+                    <div class="mt-3 pt-3 border-t border-slate-100/50 flex flex-wrap items-center gap-2">
+                        @if ($notif->pendaftaran)
+                            <a href="{{ route('user.pendaftaran.status', $notif->pendaftaran) }}"
+                               class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 hover:text-emerald-700 hover:underline transition-colors">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M5 12h14"></path>
+                                    <path d="M12 5l7 7-7 7"></path>
+                                </svg>
+                                Lihat Pendaftaran
+                            </a>
+                        @endif
+                        @if (!$notif->sudah_dibaca)
+                            <form action="{{ route('user.notifikasi.baca', $notif) }}" method="POST" class="inline">
+                                @csrf
+                                <button type="submit"
+                                        class="inline-flex items-center gap-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3 py-1.5 rounded-lg transition shadow-xs">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                    Tandai Dibaca
+                                </button>
+                            </form>
+                        @else
+                            <span class="inline-flex items-center gap-1 text-xs text-slate-400">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2"
+                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                                Dibaca {{ $notif->dibaca_at?->diffForHumans() }}
+                            </span>
+                        @endif
+                    </div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+            {{-- Pagination --}}
+            @if ($notifikasis->hasPages())
+            <div class="border-t border-slate-100 bg-white px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <p class="text-sm text-slate-500">
+                    Menampilkan
+                    <span class="font-semibold text-slate-700">{{ $notifikasis->firstItem() }}</span>
+                    &ndash;
+                    <span class="font-semibold text-slate-700">{{ $notifikasis->lastItem() }}</span>
+                    dari
+                    <span class="font-semibold text-slate-700">{{ $notifikasis->total() }}</span>
+                    notifikasi
+                </p>
+                <nav class="flex items-center gap-1" aria-label="Navigasi halaman">
+                    @if ($notifikasis->onFirstPage())
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed" aria-disabled="true">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <polyline points="15 18 9 12 15 6"></polyline>
+                            </svg>
+                        </span>
+                    @else
+                        <a href="{{ $notifikasis->previousPageUrl() }}" rel="prev"
+                           class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
+                           aria-label="Halaman sebelumnya">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <polyline points="15 18 9 12 15 6"></polyline>
+                            </svg>
+                        </a>
+                    @endif
+                    @foreach ($notifikasis->getUrlRange(max(1, $notifikasis->currentPage() - 2), min($notifikasis->lastPage(), $notifikasis->currentPage() + 2)) as $page => $url)
+                        @if ($page == $notifikasis->currentPage())
+                            <span class="inline-flex items-center justify-center min-w-9 h-9 px-2 rounded-lg bg-emerald-600 border border-emerald-600 text-white text-sm font-semibold"
+                                  aria-current="page">{{ $page }}</span>
+                        @else
+                            <a href="{{ $url }}"
+                               class="inline-flex items-center justify-center min-w-9 h-9 px-2 rounded-lg border border-slate-200 text-slate-600 text-sm font-medium hover:bg-slate-50 transition-colors">
+                                {{ $page }}
+                            </a>
+                        @endif
+                    @endforeach
+
+                    @if ($notifikasis->hasMorePages())
+                        <a href="{{ $notifikasis->nextPageUrl() }}" rel="next"
+                           class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
+                           aria-label="Halaman berikutnya">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </a>
+                    @else
+                        <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 text-slate-300 cursor-not-allowed" aria-disabled="true">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </span>
+                    @endif
+                </nav>
+            </div>
+            @endif
+    @endif
     </div>
-@endif
 @endsection

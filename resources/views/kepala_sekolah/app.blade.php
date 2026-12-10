@@ -178,6 +178,14 @@
             <a href="{{ route('kepala_sekolah.export') }}">
                 <i class="bi bi-file-earmark-excel me-2"></i> Export Excel
             </a>
+            <a href="{{ route('kepala_sekolah.manajemen-admin.index') }}"
+               class="{{ request()->routeIs('kepala_sekolah.manajemen-admin.*') ? 'active' : '' }}">
+                <i class="bi bi-person-gear me-2"></i> Manajemen Admin
+            </a>
+            <a href="{{ route('kepala_sekolah.profil.show') }}"
+               class="{{ request()->routeIs('kepala_sekolah.profil.*') ? 'active' : '' }}">
+                <i class="bi bi-person-circle me-2"></i> Profil Saya
+            </a>
 
             {{-- Info role --}}
             <div style="margin:8px;padding:10px;background:rgba(255,255,255,.08);
@@ -216,12 +224,10 @@
 
             {{-- Tombol profil (klik ke halaman profil) --}}
             @if(auth()->user()->isAdmin())
-                <a href="{{ route('admin.manajemen-admin.index') }}"
+                <a href="{{ route('admin.profil.show') }}"
                    class="sidebar-profile-btn">
             @elseif(auth()->user()->isKepalaSekolah())
-                {{-- Kepala sekolah: tidak ada halaman profil khusus,
-                     arahkan ke dashboard saja --}}
-                <a href="{{ route('kepala_sekolah.dashboard') }}"
+                <a href="{{ route('kepala_sekolah.profil.show') }}"
                    class="sidebar-profile-btn">
             @else
                 <a href="{{ route('user.profil.show') }}"

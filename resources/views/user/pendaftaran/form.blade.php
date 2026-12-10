@@ -1,868 +1,958 @@
 @extends('layouts.app')
 @section('title', $mode === 'edit' ? 'Edit Formulir' : 'Formulir Pendaftaran')
 
-@push('styles')
-<style>
-/* ── Tab Nav ── */
-.tab-nav-wrap {
-    background: #f0f4f8;
-    border-bottom: 1px solid #dde6ef;
-    display: flex;
-}
-.tab-nav-btn {
-    flex: 1;
-    padding: 14px 10px;
-    border: none;
-    background: transparent;
-    cursor: pointer;
-    font-family: inherit;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    border-bottom: 2px solid transparent;
-    transition: all .15s;
-    color: #6c757d;
-    font-size: 13px;
-    font-weight: 500;
-}
-.tab-nav-btn:hover:not(.active) {
-    background: #e8ecf0;
-    color: #495057;
-}
-.tab-nav-btn.active {
-    background: #fff;
-    color: #1a6b3a;
-    border-bottom-color: #1a6b3a;
-}
-.tab-nav-btn.done {
-    color: #148f77;
-}
-.tab-step-circle {
-    width: 24px; height: 24px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 700;
-    flex-shrink: 0;
-}
-.tab-step-circle.pending { background: #dee2e6; color: #6c757d; }
-.tab-step-circle.active  { background: #1a6b3a; color: #fff; }
-.tab-step-circle.done    { background: #148f77; color: #fff; }
-
-/* ── Tab body ── */
-.tab-pane { display: none; padding: 28px; }
-.tab-pane.active { display: block; }
-
-/* ── Progress bar tipis ── */
-.form-progress-bar {
-    height: 4px;
-    background: #e0e8f0;
-    overflow: hidden;
-}
-.form-progress-fill {
-    height: 4px;
-    background: #1a6b3a;
-    transition: width .35s ease;
-}
-
-/* ── Section label dalam tab ── */
-.tab-section-label {
-    font-size: .8rem;
-    font-weight: 700;
-    color: #1a6b3a;
-    text-transform: uppercase;
-    letter-spacing: .06em;
-    margin-bottom: 16px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #e8ecf0;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-/* ── Jenjang cards ── */
-.jenjang-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 24px; }
-.jenjang-card-opt {
-    border: 2px solid #e0e8f0;
-    border-radius: 12px;
-    padding: 16px 10px;
-    text-align: center;
-    cursor: pointer;
-    transition: all .15s;
-    background: #fff;
-}
-.jenjang-card-opt:hover { border-color: #1a6b3a; background: #f5f9fd; }
-.jenjang-card-opt.selected { border-color: #1a6b3a; background: #eaf3fb; }
-.jenjang-card-opt .j-icon  { font-size: 1.8rem; margin-bottom: 6px; }
-.jenjang-card-opt .j-name  { font-size: .9rem; font-weight: 700; margin-bottom: 2px; }
-.jenjang-card-opt .j-sub   { font-size: .75rem; color: #6c757d; }
-
-/* ── Upload box ── */
-.upload-doc-box {
-    border: 2px dashed #c8d8e8;
-    border-radius: 10px;
-    background: #f8fafc;
-    padding: 18px 14px;
-    text-align: center;
-    cursor: pointer;
-    transition: all .2s;
-    position: relative;
-    overflow: hidden;
-}
-.upload-doc-box:hover, .upload-doc-box.drag-over {
-    border-color: #1a6b3a;
-    background: #eaf3fb;
-}
-.upload-doc-box.has-file {
-    border-color: #148f77;
-    border-style: solid;
-    background: #f0faf5;
-}
-.upload-doc-box.locked {
-    border-color: #b7e1cf;
-    border-style: solid;
-    background: #f0faf5;
-    cursor: default;
-}
-.upload-doc-box input[type="file"] {
-    position: absolute; inset: 0;
-    opacity: 0; cursor: pointer;
-    width: 100%; height: 100%;
-}
-.upload-doc-box.locked input[type="file"] { display: none; }
-.upload-doc-box .ub-icon  { font-size: 1.6rem; color: #1a6b3a; margin-bottom: 6px; }
-.upload-doc-box .ub-title { font-size: .82rem; font-weight: 600; color: #1a6b3a; margin-bottom: 2px; }
-.upload-doc-box .ub-hint  { font-size: .72rem; color: #6c757d; }
-
-/* ── File preview chip ── */
-.file-chip {
-    display: flex; align-items: center; gap: 8px;
-    background: #e8f8f5; border-radius: 8px; padding: 8px 10px;
-}
-.file-chip .fc-icon  { font-size: 1.1rem; color: #148f77; flex-shrink: 0; }
-.file-chip .fc-name  { font-size: .8rem; font-weight: 600; color: #0a6640; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.file-chip .fc-size  { font-size: .72rem; color: #6c757d; flex-shrink: 0; }
-.file-chip .fc-rm    { background: none; border: none; color: #e74c3c; cursor: pointer; padding: 0 2px; flex-shrink: 0; font-size: 1rem; line-height: 1; }
-
-/* ── Dokumen status lama ── */
-.dok-status-row {
-    display: flex; align-items: center; gap: 8px;
-    padding: 7px 10px; border-radius: 8px;
-    font-size: .8rem; margin-bottom: 6px;
-}
-.dok-status-row.diterima  { background: #d5f5e3; color: #0a6640; }
-.dok-status-row.menunggu  { background: #fef9e7; color: #7c5700; }
-.dok-status-row.ditolak   { background: #fadbd8; color: #a93226; }
-
-/* ── Badge wajib/opsional ── */
-.badge-wajib   { font-size: .68rem; background: #eaf3fb; color: #0C447C; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
-.badge-opsional { font-size: .68rem; background: #f0f0f0; color: #6c757d; padding: 2px 8px; border-radius: 10px; }
-
-/* ── Progress berkas ── */
-.doc-progress-card {
-    background: #f8fafc; border: 1px solid #e0e8f0;
-    border-radius: 10px; padding: 14px 16px;
-    display: flex; align-items: center; gap: 16px;
-    margin-bottom: 20px;
-}
-.doc-progress-bar-wrap { flex: 1; }
-.doc-progress-bar-outer { height: 8px; background: #e0e8f0; border-radius: 4px; overflow: hidden; margin: 6px 0 4px; }
-.doc-progress-bar-fill  { height: 8px; border-radius: 4px; transition: width .4s, background .4s; }
-
-/* ── Tab footer ── */
-.tab-footer-nav {
-    background: #f8fafc;
-    border-top: 1px solid #e0e8f0;
-    padding: 14px 28px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-.tab-footer-nav .step-info { font-size: .82rem; color: #6c757d; }
-
-/* ── Upload grid ── */
-.upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-@media(max-width: 640px) {
-    .upload-grid { grid-template-columns: 1fr; }
-    .jenjang-grid { grid-template-columns: 1fr; }
-}
-</style>
-@endpush
-
 @section('content')
+    @php
+        $judulHalaman = $mode === 'edit' ? 'Edit Formulir & Berkas' : 'Formulir Pendaftaran Baru';
 
-{{-- Header halaman --}}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h5 class="mb-0">
-            <i class="bi bi-file-earmark-text me-2"></i>
-            {{ $mode === 'edit' ? 'Edit Formulir & Berkas' : 'Formulir Pendaftaran Baru' }}
-        </h5>
-        @if($pendaftaran)
-        <small class="text-muted">
-            {{ $pendaftaran->jenjang }} — #{{ $pendaftaran->nomor_pendaftaran }}
-        </small>
-        @else
-        <small class="text-muted">Isi data siswa, orang tua, dan upload berkas</small>
-        @endif
-    </div>
-    <a href="{{ route('user.pendaftaran.index') }}" class="btn btn-sm btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Kembali
-    </a>
-</div>
+        $inputBase = 'w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2';
+        $field = fn (string $name) => $inputBase . ' ' . ($errors->has($name)
+            ? 'border-rose-300 bg-rose-50/30 focus:border-rose-400 focus:ring-rose-500/20'
+            : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20');
+    @endphp
 
-{{-- Alert error (session-based sudah ditampilkan otomatis oleh layouts.app) --}}
+    {{-- ══════════════════════════════
+         PAGE HEADER
+    ══════════════════════════════ --}}
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div class="min-w-0">
+            <div class="flex items-center gap-3 flex-wrap">
+                <h1 class="text-2xl font-bold text-slate-900">{{ $judulHalaman }}</h1>
+                @if ($pendaftaran)
+                    <span class="inline-flex items-center rounded-md border border-slate-200 bg-white px-2 py-0.5 font-mono text-xs font-semibold text-slate-500">
+                        #{{ $pendaftaran->nomor_pendaftaran }}
+                    </span>
+                @endif
+            </div>
+            <p class="text-sm text-slate-500 mt-1">
+                Isi data siswa, orang tua, dan upload berkas dengan lengkap dan benar
+            </p>
+        </div>
 
-<form action="{{ $mode === 'edit'
-        ? route('user.pendaftaran.update', $pendaftaran)
-        : route('user.pendaftaran.store') }}"
-      method="POST"
-      enctype="multipart/form-data"
-      id="mainForm">
-@csrf
-@if($mode === 'edit') @method('PUT') @endif
-
-<div class="card" style="border-radius:14px;border:0.5px solid #dde6ef;overflow:hidden">
-
-    {{-- Progress bar tipis --}}
-    <div class="form-progress-bar">
-        <div class="form-progress-fill" id="progressFill" style="width:33%"></div>
-    </div>
-
-    {{-- Tab Nav --}}
-    <div class="tab-nav-wrap">
-        <button type="button" class="tab-nav-btn active" id="tabn-0" onclick="goTab(0)">
-            <div class="tab-step-circle active" id="circle-0">1</div>
-            <span>Data Siswa</span>
-        </button>
-        <button type="button" class="tab-nav-btn" id="tabn-1" onclick="goTab(1)">
-            <div class="tab-step-circle pending" id="circle-1">2</div>
-            <span>Data Orang Tua</span>
-        </button>
-        <button type="button" class="tab-nav-btn" id="tabn-2" onclick="goTab(2)">
-            <div class="tab-step-circle pending" id="circle-2">3</div>
-            <span>Upload Berkas</span>
-        </button>
+        <a href="{{ route('user.pendaftaran.index') }}"
+           class="inline-flex items-center gap-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium px-4 py-2 rounded-lg text-sm transition shrink-0 self-start sm:self-auto">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 19-7-7 7-7"></path>
+                <path d="M19 12H5"></path>
+            </svg>
+            Kembali
+        </a>
     </div>
 
-    {{-- ══════════════════════════════════════
-         TAB 1: DATA SISWA
-    ══════════════════════════════════════ --}}
-    <div class="tab-pane active" id="tab-0">
+    <form action="{{ $mode === 'edit'
+            ? route('user.pendaftaran.update', $pendaftaran)
+            : route('user.pendaftaran.store') }}"
+          method="POST"
+          enctype="multipart/form-data"
+          id="mainForm">
+        @csrf
+        @if ($mode === 'edit') @method('PUT') @endif
 
-        {{-- Pilih Jenjang (hanya mode create) --}}
-        @if($mode === 'create')
-        <div class="tab-section-label">
-            <i class="bi bi-mortarboard-fill"></i> Pilih Jenjang Pendidikan
-        </div>
-        <div class="jenjang-grid">
-            @foreach($jenjangAktif as $j)
-            @php
-                $cfg = [
-                    'SDIT'  => ['icon'=>'📚','color'=>'#1a6b3a','sub'=>'Usia 6–12 tahun'],
-                ][$j] ?? ['icon'=>'🏫','color'=>'#555','sub'=>''];
-            @endphp
-            <div class="jenjang-card-opt {{ old('jenjang') === $j ? 'selected' : '' }}"
-                 onclick="pilihJenjang('{{ $j }}', this)">
-                <div class="j-icon">{{ $cfg['icon'] }}</div>
-                <div class="j-name" style="color:{{ $cfg['color'] }}">{{ $j }}</div>
-                <div class="j-sub">{{ $cfg['sub'] }}</div>
-                <input type="radio" name="jenjang" value="{{ $j }}" class="d-none jenjang-radio"
-                       {{ old('jenjang') === $j ? 'checked' : '' }}>
-            </div>
-            @endforeach
-        </div>
-        @error('jenjang')
-        <div class="text-danger small mb-3">{{ $message }}</div>
-        @enderror
-        @endif
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
 
-        <div class="tab-section-label mt-2">
-            <i class="bi bi-person-fill"></i> Data Calon Siswa
-        </div>
+            {{-- Progress bar tipis --}}
+            <div class="h-1 w-full bg-slate-100">
+                <div class="h-full bg-emerald-500 transition-all duration-300" id="progressFill" style="width:33%"></div>
+            </div>
 
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label class="form-label">Nama Lengkap Siswa <span class="text-danger">*</span></label>
-                <input type="text" name="nama_siswa"
-                       class="form-control @error('nama_siswa') is-invalid @enderror"
-                       value="{{ old('nama_siswa', $pendaftaran?->nama_siswa) }}"
-                       placeholder="Sesuai akta kelahiran" required>
-                @error('nama_siswa') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-            <div class="col-md-3">
-                <label class="form-label">Jenis Kelamin <span class="text-danger">*</span></label>
-                <select name="jenis_kelamin" class="form-select @error('jenis_kelamin') is-invalid @enderror" required>
-                    <option value="">Pilih...</option>
-                    <option value="L" {{ old('jenis_kelamin', $pendaftaran?->jenis_kelamin) === 'L' ? 'selected' : '' }}>Laki-laki</option>
-                    <option value="P" {{ old('jenis_kelamin', $pendaftaran?->jenis_kelamin) === 'P' ? 'selected' : '' }}>Perempuan</option>
-                </select>
-                @error('jenis_kelamin') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-            <div class="col-md-3">
-                <label class="form-label">Tanggal Lahir <span class="text-danger">*</span></label>
-                <input type="date" name="tanggal_lahir"
-                       class="form-control @error('tanggal_lahir') is-invalid @enderror"
-                       value="{{ old('tanggal_lahir', $pendaftaran?->tanggal_lahir?->format('Y-m-d')) }}" required>
-                @error('tanggal_lahir') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Tempat Lahir <span class="text-danger">*</span></label>
-                <input type="text" name="tempat_lahir"
-                       class="form-control @error('tempat_lahir') is-invalid @enderror"
-                       value="{{ old('tempat_lahir', $pendaftaran?->tempat_lahir) }}" required>
-                @error('tempat_lahir') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Agama</label>
-                <input type="text" name="agama" class="form-control"
-                       value="{{ old('agama', $pendaftaran?->agama ?? 'Islam') }}">
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">
-                    Asal Sekolah
-                    <small class="text-muted">(opsional)</small>
-                </label>
-                <input type="text" name="asal_sekolah" class="form-control"
-                       value="{{ old('asal_sekolah', $pendaftaran?->asal_sekolah) }}"
-                       placeholder="Kosongkan jika belum sekolah">
-            </div>
-            <div class="col-12">
-                <label class="form-label">Alamat Lengkap <span class="text-danger">*</span></label>
-                <textarea name="alamat" rows="2"
-                          class="form-control @error('alamat') is-invalid @enderror" required>{{ old('alamat', $pendaftaran?->alamat) }}</textarea>
-                @error('alamat') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-        </div>
-    </div>
+            {{-- ══════════════════════════════
+                 STEPPER NAVIGATION
+            ══════════════════════════════ --}}
+            <div class="border-b border-slate-200 bg-slate-50/70 px-4 sm:px-6 py-4">
+                <div class="grid grid-cols-3 gap-2 sm:gap-4">
+                    <button type="button" id="tabn-0" onclick="goTab(0)"
+                            class="tab-nav-btn flex flex-col sm:flex-row items-center gap-1.5 sm:gap-3 rounded-xl px-1.5 sm:px-3 py-2 text-center sm:text-left transition hover:bg-white/70">
+                        <span id="circle-0"
+                              class="w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold shrink-0 transition bg-emerald-600 border-emerald-600 text-white ring-4 ring-emerald-100">
+                            1
+                        </span>
+                        <span class="min-w-0">
+                            <span class="hidden sm:block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Langkah 1</span>
+                            <span id="label-0" class="block text-[11px] sm:text-sm font-semibold text-slate-900 leading-tight">Data Siswa</span>
+                        </span>
+                    </button>
 
-    {{-- ══════════════════════════════════════
-         TAB 2: DATA ORANG TUA
-    ══════════════════════════════════════ --}}
-    <div class="tab-pane" id="tab-1">
-        <div class="tab-section-label">
-            <i class="bi bi-people-fill"></i> Data Orang Tua / Wali
-        </div>
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label class="form-label">Nama Ayah <span class="text-danger">*</span></label>
-                <input type="text" name="nama_ayah"
-                       class="form-control @error('nama_ayah') is-invalid @enderror"
-                       value="{{ old('nama_ayah', $pendaftaran?->nama_ayah) }}" required>
-                @error('nama_ayah') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-            <div class="col-md-6">
-                <label class="form-label">Nama Ibu <span class="text-danger">*</span></label>
-                <input type="text" name="nama_ibu"
-                       class="form-control @error('nama_ibu') is-invalid @enderror"
-                       value="{{ old('nama_ibu', $pendaftaran?->nama_ibu) }}" required>
-                @error('nama_ibu') <div class="invalid-feedback">{{ $message }}</div> @enderror
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">No. HP / WhatsApp <span class="text-danger">*</span></label>
-                <div class="input-group">
-                    <span class="input-group-text" style="font-size:.82rem;background:#f0f4f8">+62</span>
-                    <input type="text" name="no_hp_ortu"
-                           class="form-control @error('no_hp_ortu') is-invalid @enderror"
-                           value="{{ old('no_hp_ortu', $pendaftaran?->no_hp_ortu) }}"
-                           placeholder="81234567890" required>
+                    <button type="button" id="tabn-1" onclick="goTab(1)"
+                            class="tab-nav-btn flex flex-col sm:flex-row items-center gap-1.5 sm:gap-3 rounded-xl px-1.5 sm:px-3 py-2 text-center sm:text-left transition hover:bg-white/70">
+                        <span id="circle-1"
+                              class="w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold shrink-0 transition bg-white border-slate-200 text-slate-400">
+                            2
+                        </span>
+                        <span class="min-w-0">
+                            <span class="hidden sm:block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Langkah 2</span>
+                            <span id="label-1" class="block text-[11px] sm:text-sm font-semibold text-slate-500 leading-tight">Data Orang Tua</span>
+                        </span>
+                    </button>
+
+                    <button type="button" id="tabn-2" onclick="goTab(2)"
+                            class="tab-nav-btn flex flex-col sm:flex-row items-center gap-1.5 sm:gap-3 rounded-xl px-1.5 sm:px-3 py-2 text-center sm:text-left transition hover:bg-white/70">
+                        <span id="circle-2"
+                              class="w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold shrink-0 transition bg-white border-slate-200 text-slate-400">
+                            3
+                        </span>
+                        <span class="min-w-0">
+                            <span class="hidden sm:block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Langkah 3</span>
+                            <span id="label-2" class="block text-[11px] sm:text-sm font-semibold text-slate-500 leading-tight">Upload Berkas</span>
+                        </span>
+                    </button>
                 </div>
-                @error('no_hp_ortu') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
             </div>
-            <div class="col-md-4">
-                <label class="form-label">Pekerjaan Ayah</label>
-                <input type="text" name="pekerjaan_ayah" class="form-control"
-                       value="{{ old('pekerjaan_ayah', $pendaftaran?->pekerjaan_ayah) }}"
-                       placeholder="Wiraswasta, PNS, dll.">
-            </div>
-            <div class="col-md-4">
-                <label class="form-label">Pekerjaan Ibu</label>
-                <input type="text" name="pekerjaan_ibu" class="form-control"
-                       value="{{ old('pekerjaan_ibu', $pendaftaran?->pekerjaan_ibu) }}"
-                       placeholder="IRT, Guru, dll.">
-            </div>
-            <div class="col-12">
-                <label class="form-label">
-                    Alamat Orang Tua
-                    <small class="text-muted">(opsional, jika berbeda dengan alamat siswa)</small>
-                </label>
-                <textarea name="alamat_ortu" rows="2" class="form-control">{{ old('alamat_ortu', $pendaftaran?->alamat_ortu) }}</textarea>
-            </div>
-        </div>
-    </div>
 
-    {{-- ══════════════════════════════════════
-         TAB 3: UPLOAD BERKAS
-    ══════════════════════════════════════ --}}
-    <div class="tab-pane" id="tab-2">
-        <div class="tab-section-label">
-            <i class="bi bi-folder-fill"></i> Upload Berkas Persyaratan
-            <span class="ms-1 fw-normal text-muted" style="text-transform:none;letter-spacing:0;font-size:.78rem">
-                (JPG / PNG / PDF · maks. 2 MB per file)
-            </span>
-        </div>
+            {{-- ══════════════════════════════════════
+                 TAB 1: DATA SISWA
+            ══════════════════════════════════════ --}}
+            <div class="tab-pane p-5 sm:p-6" id="tab-0">
 
-        {{-- Progress kelengkapan (mode edit saja) --}}
-        @if($mode === 'edit')
-        @php
-            $jenisList    = $jenisDokumen;
-            $totalWajib   = collect($jenisList)->where('opsional', false)->count();
-            $sudahUpload  = $dokumenList->count();
-            $sudahDiterima= $dokumenList->where('status_verifikasi','diterima')->count();
-            $persen       = $totalWajib > 0 ? min(100, round($sudahUpload / $totalWajib * 100)) : 0;
-        @endphp
-        <div class="doc-progress-card">
-            <div class="doc-progress-bar-wrap">
-                <div style="font-size:.82rem;font-weight:600;color:#1a6b3a">
-                    Kelengkapan Berkas — {{ $pendaftaran->jenjang }}
+                {{-- Pilih Jenjang (hanya mode create) --}}
+                @if ($mode === 'create')
+                    <div class="flex items-center gap-2 mb-4">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M22 10v6"></path>
+                            <path d="M2 10 12 5l10 5-10 5-10-5Z"></path>
+                            <path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"></path>
+                        </svg>
+                        <h2 class="text-sm font-semibold text-slate-900">Pilih Jenjang Pendidikan</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                        @foreach ($jenjangAktif as $j)
+                            @php
+                                $subJenjang = ['SDIT' => 'Usia 6–12 tahun'][$j] ?? 'Jenjang pendidikan';
+                                $dipilih = old('jenjang') === $j;
+                            @endphp
+                            <div onclick="pilihJenjang('{{ $j }}', this)"
+                                 class="jenjang-card-opt relative rounded-xl border-2 p-4 text-center cursor-pointer transition {{ $dipilih
+                                     ? 'border-emerald-600 bg-emerald-50/40'
+                                     : 'border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/30' }}">
+                                <span data-check
+                                      class="absolute top-2 right-2 w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center {{ $dipilih ? '' : 'hidden' }}">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="m5 12 5 5L20 7"></path>
+                                    </svg>
+                                </span>
+
+                                <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center mx-auto mb-3">
+                                    <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M22 10v6"></path>
+                                        <path d="M2 10 12 5l10 5-10 5-10-5Z"></path>
+                                        <path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"></path>
+                                    </svg>
+                                </div>
+
+                                <div class="text-sm font-bold text-slate-900">{{ $j }}</div>
+                                <div class="text-xs text-slate-500 mt-0.5">{{ $subJenjang }}</div>
+
+                                <input type="radio" name="jenjang" value="{{ $j }}"
+                                       class="sr-only jenjang-radio" {{ $dipilih ? 'checked' : '' }}>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    @error('jenjang')
+                        <p class="mb-6 flex items-center gap-1.5 text-sm text-rose-600">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M12 8v5"></path>
+                                <path d="M12 16h.01"></path>
+                            </svg>
+                            {{ $message }}
+                        </p>
+                    @enderror
+                @endif
+
+                <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <h2 class="text-sm font-semibold text-slate-900">Data Calon Siswa</h2>
                 </div>
-                <div class="doc-progress-bar-outer">
-                    <div class="doc-progress-bar-fill"
-                         style="width:{{ $persen }}%;
-                                background:{{ $persen >= 100 ? '#148f77' : '#1a6b3a' }}">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="nama_siswa" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Nama Lengkap Siswa <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" name="nama_siswa" id="nama_siswa"
+                               class="{{ $field('nama_siswa') }}"
+                               value="{{ old('nama_siswa', $pendaftaran?->nama_siswa) }}"
+                               placeholder="Sesuai akta kelahiran" required>
+                        @error('nama_siswa')
+                            <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="jenis_kelamin" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Jenis Kelamin <span class="text-rose-500">*</span>
+                        </label>
+                        <select name="jenis_kelamin" id="jenis_kelamin" class="{{ $field('jenis_kelamin') }}" required>
+                            <option value="">Pilih...</option>
+                            <option value="L" {{ old('jenis_kelamin', $pendaftaran?->jenis_kelamin) === 'L' ? 'selected' : '' }}>Laki-laki</option>
+                            <option value="P" {{ old('jenis_kelamin', $pendaftaran?->jenis_kelamin) === 'P' ? 'selected' : '' }}>Perempuan</option>
+                        </select>
+                        @error('jenis_kelamin')
+                            <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="tempat_lahir" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Tempat Lahir <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" name="tempat_lahir" id="tempat_lahir"
+                               class="{{ $field('tempat_lahir') }}"
+                               value="{{ old('tempat_lahir', $pendaftaran?->tempat_lahir) }}"
+                               placeholder="Kota/kabupaten kelahiran" required>
+                        @error('tempat_lahir')
+                            <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="tanggal_lahir" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Tanggal Lahir <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="date" name="tanggal_lahir" id="tanggal_lahir"
+                               class="{{ $field('tanggal_lahir') }}"
+                               value="{{ old('tanggal_lahir', $pendaftaran?->tanggal_lahir?->format('Y-m-d')) }}" required>
+                        @error('tanggal_lahir')
+                            <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="agama" class="block text-sm font-medium text-slate-700 mb-1.5">Agama</label>
+                        <input type="text" name="agama" id="agama"
+                               class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-600 outline-none transition"
+                               value="{{ old('agama', $pendaftaran?->agama ?? 'Islam') }}" readonly>
+                    </div>
+
+                    <div>
+                        <label for="asal_sekolah" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Asal Sekolah <span class="text-xs font-normal text-slate-400">(opsional)</span>
+                        </label>
+                        <input type="text" name="asal_sekolah" id="asal_sekolah"
+                               class="{{ $field('asal_sekolah') }}"
+                               value="{{ old('asal_sekolah', $pendaftaran?->asal_sekolah) }}"
+                               placeholder="Kosongkan jika belum sekolah">
+                        @error('asal_sekolah')
+                            <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label for="alamat" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Alamat Lengkap <span class="text-rose-500">*</span>
+                        </label>
+                        <textarea name="alamat" id="alamat" rows="3"
+                                  class="{{ $field('alamat') }} resize-y"
+                                  placeholder="Jalan, RT/RW, desa/kelurahan, kecamatan, kabupaten/kota"
+                                  required>{{ old('alamat', $pendaftaran?->alamat) }}</textarea>
+                        @error('alamat')
+                            <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
-                <div style="font-size:.73rem;color:#6c757d">
-                    {{ $sudahUpload }}/{{ $totalWajib }} berkas wajib diunggah
-                    @if($sudahDiterima > 0) · {{ $sudahDiterima }} diterima admin @endif
-                </div>
             </div>
-            <div style="text-align:right;flex-shrink:0">
-                <div style="font-size:1.4rem;font-weight:600;
-                    color:{{ $persen >= 100 ? '#148f77' : ($persen > 0 ? '#e67e22' : '#6c757d') }}">
-                    {{ $persen }}%
+
+            {{-- ══════════════════════════════════════
+                 TAB 2: DATA ORANG TUA
+            ══════════════════════════════════════ --}}
+            <div class="tab-pane p-5 sm:p-6 hidden" id="tab-1">
+                <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <h2 class="text-sm font-semibold text-slate-900">Data Orang Tua / Wali</h2>
                 </div>
-                <div style="font-size:.72rem;color:#6c757d">lengkap</div>
-            </div>
-        </div>
-        @endif
 
-        {{-- Pesan mode create --}}
-        @if($mode === 'create')
-        <div class="alert alert-info py-2 mb-3" style="font-size:.82rem;border-radius:8px">
-            <i class="bi bi-info-circle me-1"></i>
-            Upload berkas sekarang <strong>opsional</strong> — Anda bisa melengkapinya nanti lewat menu
-            <strong>Edit Formulir & Berkas</strong>. Namun formulir tidak bisa dikirim sebelum berkas wajib lengkap.
-        </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="nama_ayah" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Nama Ayah <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" name="nama_ayah" id="nama_ayah"
+                               class="{{ $field('nama_ayah') }}"
+                               value="{{ old('nama_ayah', $pendaftaran?->nama_ayah) }}"
+                               placeholder="Nama lengkap ayah" required>
+                        @error('nama_ayah')
+                            <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
 
-        {{-- Hint jika jenjang belum dipilih --}}
-        <div id="hintPilihJenjang" class="text-center py-5" style="color:#6c757d;font-size:.88rem">
-            <i class="bi bi-arrow-up-circle" style="font-size:2rem;display:block;margin-bottom:10px;color:#b0bec5"></i>
-            Kembali ke tab <strong>Data Siswa</strong> dan pilih jenjang terlebih dahulu
-        </div>
-        @endif
+                    <div>
+                        <label for="nama_ibu" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Nama Ibu <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="text" name="nama_ibu" id="nama_ibu"
+                               class="{{ $field('nama_ibu') }}"
+                               value="{{ old('nama_ibu', $pendaftaran?->nama_ibu) }}"
+                               placeholder="Nama lengkap ibu" required>
+                        @error('nama_ibu')
+                            <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
 
-        {{-- Grid upload dokumen --}}
-        <div class="upload-grid" id="uploadGrid"
-             style="{{ $mode === 'create' ? 'display:none' : '' }}">
-
-            @php
-                // Mode edit: gunakan $jenisDokumen dari controller
-                // Mode create: render semua, filter via JS berdasarkan jenjang
-                $semuaDokumen = $mode === 'edit'
-                    ? $jenisDokumen
-                    : \App\Models\DokumenPendaftaran::daftarJenis();
-            @endphp
-
-            @foreach($semuaDokumen as $jenisKey => $info)
-            @php
-                $dokAda       = $dokumenList[$jenisKey] ?? null;
-                $statusVerif  = $dokAda?->status_verifikasi ?? null;
-                $sudahDiterima = $statusVerif === 'diterima';
-            @endphp
-
-            <div class="dokumen-upload-item"
-                 data-jenjang="{{ implode(',', $info['jenjang']) }}"
-                 {{ $mode === 'create' ? 'style=display:none' : '' }}>
-
-                {{-- Label + badge --}}
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <label class="form-label mb-0" style="font-size:.85rem;font-weight:600">
-                        <i class="bi bi-{{ $info['icon'] ?? 'file-earmark' }} me-1" style="color:#1a6b3a"></i>
-                        {{ $info['label'] }}
-                    </label>
-                    @if($info['opsional'])
-                        <span class="badge-opsional">Opsional</span>
-                    @else
-                        <span class="badge-wajib">Wajib</span>
-                    @endif
-                </div>
-                <div style="font-size:.72rem;color:#6c757d;margin-bottom:8px">{{ $info['info'] }}</div>
-
-                {{-- Status dokumen yang sudah ada --}}
-                @if($dokAda && $statusVerif)
-                <div class="dok-status-row {{ $statusVerif }}">
-                    <i class="bi bi-{{ $sudahDiterima ? 'check-circle-fill' : ($statusVerif === 'ditolak' ? 'x-circle-fill' : 'hourglass-split') }}"
-                       style="font-size:.95rem;flex-shrink:0"></i>
-                    <div style="flex:1;min-width:0">
-                        <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
-                            {{ $dokAda->nama_file_asli }}
+                    <div>
+                        <label for="no_hp_ortu" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            No. HP / WhatsApp <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-sm text-slate-500">+62</span>
+                            <input type="text" name="no_hp_ortu" id="no_hp_ortu"
+                                   class="{{ str_replace('px-3.5', 'pl-12 pr-3.5', $field('no_hp_ortu')) }}"
+                                   value="{{ old('no_hp_ortu', $pendaftaran?->no_hp_ortu) }}"
+                                   placeholder="81234567890" required>
                         </div>
-                        <div style="font-size:.72rem;opacity:.75">
-                            {{ $dokAda->ukuranFormat() }} ·
-                            @if($sudahDiterima) Diterima admin ✓
-                            @elseif($statusVerif === 'ditolak') Ditolak: {{ $dokAda->keterangan ?? '-' }}
-                            @else Menunggu verifikasi admin
+                        @error('no_hp_ortu')
+                            <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="pekerjaan_ayah" class="block text-sm font-medium text-slate-700 mb-1.5">Pekerjaan Ayah</label>
+                        <input type="text" name="pekerjaan_ayah" id="pekerjaan_ayah"
+                               class="{{ $field('pekerjaan_ayah') }}"
+                               value="{{ old('pekerjaan_ayah', $pendaftaran?->pekerjaan_ayah) }}"
+                               placeholder="Wiraswasta, PNS, dll.">
+                        @error('pekerjaan_ayah')
+                            <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="pekerjaan_ibu" class="block text-sm font-medium text-slate-700 mb-1.5">Pekerjaan Ibu</label>
+                        <input type="text" name="pekerjaan_ibu" id="pekerjaan_ibu"
+                               class="{{ $field('pekerjaan_ibu') }}"
+                               value="{{ old('pekerjaan_ibu', $pendaftaran?->pekerjaan_ibu) }}"
+                               placeholder="IRT, Guru, dll.">
+                        @error('pekerjaan_ibu')
+                            <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label for="alamat_ortu" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Alamat Orang Tua
+                            <span class="text-xs font-normal text-slate-400">(opsional, jika berbeda dengan alamat siswa)</span>
+                        </label>
+                        <textarea name="alamat_ortu" id="alamat_ortu" rows="3"
+                                  class="{{ $field('alamat_ortu') }} resize-y"
+                                  placeholder="Kosongkan jika sama dengan alamat siswa">{{ old('alamat_ortu', $pendaftaran?->alamat_ortu) }}</textarea>
+                        @error('alamat_ortu')
+                            <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+            </div>
+
+            {{-- ══════════════════════════════════════
+                 TAB 3: UPLOAD BERKAS
+            ══════════════════════════════════════ --}}
+            <div class="tab-pane p-5 sm:p-6 hidden" id="tab-2">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 mb-4 pb-2 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path>
+                        </svg>
+                        <h2 class="text-sm font-semibold text-slate-900">Upload Berkas Persyaratan</h2>
+                    </div>
+                    <span class="text-xs text-slate-500">JPG / PNG / PDF · maks. 2 MB per file</span>
+                </div>
+
+                {{-- Progress kelengkapan (mode edit saja) --}}
+                @if ($mode === 'edit')
+                    @php
+                        $jenisList     = $jenisDokumen;
+                        $totalWajib    = collect($jenisList)->where('opsional', false)->count();
+                        $sudahUpload   = $dokumenList->count();
+                        $sudahDiterima = $dokumenList->where('status_verifikasi', 'diterima')->count();
+                        $persen        = $totalWajib > 0 ? min(100, round($sudahUpload / $totalWajib * 100)) : 0;
+                    @endphp
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 mb-5 flex items-center gap-4">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-semibold text-slate-800">
+                                Kelengkapan Berkas — {{ $pendaftaran->jenjang }}
+                            </p>
+                            <div class="h-2 w-full rounded-full bg-slate-200 overflow-hidden mt-2">
+                                <div class="h-full rounded-full transition-all duration-300 {{ $persen >= 100 ? 'bg-emerald-500' : 'bg-emerald-600' }}"
+                                     style="width: {{ $persen }}%"></div>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1.5">
+                                {{ $sudahUpload }}/{{ $totalWajib }} berkas wajib diunggah
+                                @if ($sudahDiterima > 0) · {{ $sudahDiterima }} diterima admin @endif
+                            </p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="text-2xl font-bold {{ $persen >= 100 ? 'text-emerald-600' : ($persen > 0 ? 'text-amber-600' : 'text-slate-400') }}">
+                                {{ $persen }}%
+                            </div>
+                            <div class="text-[11px] text-slate-500">lengkap</div>
+                        </div>
+                    </div>
+                @endif
+
+                {{-- Pesan mode create --}}
+                @if ($mode === 'create')
+                    <div class="rounded-xl border border-sky-200 bg-sky-50 p-4 mb-5 flex gap-3">
+                        <svg class="w-5 h-5 text-sky-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <path d="M12 11v5"></path>
+                            <path d="M12 8h.01"></path>
+                        </svg>
+                        <p class="text-sm text-sky-800">
+                            Upload berkas sekarang <span class="font-semibold">opsional</span> — Anda bisa melengkapinya
+                            nanti lewat menu <span class="font-semibold">Edit Formulir &amp; Berkas</span>.
+                            Namun formulir tidak bisa dikirim sebelum berkas wajib lengkap.
+                        </p>
+                    </div>
+
+                    {{-- Hint jika jenjang belum dipilih --}}
+                    <div id="hintPilihJenjang" class="text-center py-10 rounded-xl border border-slate-200 bg-slate-50/50">
+                        <div class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 19V5"></path>
+                                <path d="m5 12 7-7 7 7"></path>
+                            </svg>
+                        </div>
+                        <p class="text-sm text-slate-500">
+                            Kembali ke langkah <span class="font-semibold text-slate-700">Data Siswa</span>
+                            dan pilih jenjang terlebih dahulu
+                        </p>
+                    </div>
+                @endif
+
+                {{-- Grid upload dokumen --}}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="uploadGrid"
+                     style="{{ $mode === 'create' ? 'display:none' : '' }}">
+
+                    @php
+                        // Mode edit: gunakan $jenisDokumen dari controller
+                        // Mode create: render semua, filter via JS berdasarkan jenjang
+                        $semuaDokumen = $mode === 'edit'
+                            ? $jenisDokumen
+                            : \App\Models\DokumenPendaftaran::daftarJenis();
+                    @endphp
+
+                    @foreach ($semuaDokumen as $jenisKey => $info)
+                        @php
+                            $dokAda        = $dokumenList[$jenisKey] ?? null;
+                            $statusVerif   = $dokAda?->status_verifikasi ?? null;
+                            $sudahDiterima = $statusVerif === 'diterima';
+                        @endphp
+
+                        <div class="dokumen-upload-item rounded-xl border border-slate-200 bg-white p-4"
+                             data-jenjang="{{ implode(',', $info['jenjang']) }}"
+                             {{ $mode === 'create' ? 'style=display:none' : '' }}>
+
+                            {{-- Label + badge --}}
+                            <div class="flex items-start justify-between gap-3 mb-1">
+                                <div class="flex items-start gap-2 min-w-0">
+                                    <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                        <path d="M14 2v6h6"></path>
+                                    </svg>
+                                    <span class="text-sm font-semibold text-slate-800">{{ $info['label'] }}</span>
+                                </div>
+                                @if ($info['opsional'])
+                                    <span class="inline-flex items-center rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500 shrink-0">
+                                        Opsional
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center rounded-md border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 shrink-0">
+                                        Wajib
+                                    </span>
+                                @endif
+                            </div>
+                            <p class="text-xs text-slate-500 mb-3">{{ $info['info'] }}</p>
+
+                            {{-- Status dokumen yang sudah ada --}}
+                            @if ($dokAda && $statusVerif)
+                                <div class="mb-3 rounded-lg border px-3 py-2 flex items-center gap-2
+                                            {{ $sudahDiterima
+                                                ? 'border-emerald-200 bg-emerald-50'
+                                                : ($statusVerif === 'ditolak' ? 'border-rose-200 bg-rose-50' : 'border-amber-200 bg-amber-50') }}">
+                                    <svg class="w-4 h-4 shrink-0 {{ $sudahDiterima ? 'text-emerald-600' : ($statusVerif === 'ditolak' ? 'text-rose-600' : 'text-amber-600') }}"
+                                         fill="none" stroke="currentColor" stroke-width="1.75"
+                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                        @if ($sudahDiterima)
+                                            <circle cx="12" cy="12" r="9"></circle>
+                                            <path d="m8.5 12.5 2.5 2.5 4.5-5"></path>
+                                        @elseif ($statusVerif === 'ditolak')
+                                            <circle cx="12" cy="12" r="9"></circle>
+                                            <path d="m15 9-6 6"></path>
+                                            <path d="m9 9 6 6"></path>
+                                        @else
+                                            <circle cx="12" cy="12" r="9"></circle>
+                                            <path d="M12 7v5l3 2"></path>
+                                        @endif
+                                    </svg>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-xs font-semibold
+                                                  {{ $sudahDiterima ? 'text-emerald-800' : ($statusVerif === 'ditolak' ? 'text-rose-800' : 'text-amber-800') }}">
+                                            {{ $dokAda->nama_file_asli }}
+                                        </p>
+                                        <p class="text-[11px]
+                                                  {{ $sudahDiterima ? 'text-emerald-600' : ($statusVerif === 'ditolak' ? 'text-rose-600' : 'text-amber-700') }}">
+                                            {{ $dokAda->ukuranFormat() }} ·
+                                            @if ($sudahDiterima)
+                                                Diterima admin
+                                            @elseif ($statusVerif === 'ditolak')
+                                                Ditolak: {{ $dokAda->keterangan ?? '-' }}
+                                            @else
+                                                Menunggu verifikasi admin
+                                            @endif
+                                        </p>
+                                    </div>
+                                    @if (!$sudahDiterima)
+                                        <a href="{{ $dokAda->urlFile() }}" target="_blank" rel="noopener"
+                                           class="shrink-0 rounded-md p-1 hover:bg-white/60 transition"
+                                           title="Lihat file">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                            </svg>
+                                        </a>
+                                    @endif
+                                </div>
+                            @endif
+
+                            {{-- Upload box --}}
+                            @if ($sudahDiterima)
+                                {{-- Sudah diterima admin: terkunci --}}
+                                <div class="rounded-xl border-2 border-emerald-200 bg-emerald-50/60 p-5 text-center">
+                                    <div class="w-10 h-10 rounded-lg bg-white border border-emerald-200 flex items-center justify-center mx-auto mb-2">
+                                        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+                                            <path d="m9 12 2 2 4-4"></path>
+                                        </svg>
+                                    </div>
+                                    <p class="text-xs font-semibold text-emerald-700">Sudah Diverifikasi</p>
+                                    <p class="text-[11px] text-emerald-600 mt-0.5">Tidak dapat diganti</p>
+                                </div>
+                            @else
+                                {{-- Bisa upload --}}
+                                <div class="relative overflow-hidden rounded-xl border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50/50 p-5 transition {{ $dokAda ? 'border-emerald-500 bg-emerald-50/50' : '' }}"
+                                     id="box-{{ $jenisKey }}"
+                                     ondragover="event.preventDefault();this.classList.add('border-emerald-500','bg-emerald-50/50')"
+                                     ondragleave="this.classList.remove('border-emerald-500','bg-emerald-50/50')"
+                                     ondrop="handleDrop(event,'{{ $jenisKey }}')">
+
+                                    <input type="file"
+                                           name="dokumen[{{ $jenisKey }}]"
+                                           id="file-{{ $jenisKey }}"
+                                           accept=".jpg,.jpeg,.png,.pdf"
+                                           class="absolute inset-0 z-0 w-full h-full opacity-0 cursor-pointer"
+                                           onchange="previewFile(this,'{{ $jenisKey }}')">
+
+                                    <div class="relative z-10 pointer-events-none text-center">
+                                        {{-- Placeholder --}}
+                                        <div id="placeholder-{{ $jenisKey }}" style="{{ $dokAda ? 'display:none' : '' }}">
+                                            <div class="w-10 h-10 rounded-lg bg-white border border-slate-200 flex items-center justify-center mx-auto mb-2">
+                                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                                    <path d="m17 8-5-5-5 5"></path>
+                                                    <path d="M12 3v12"></path>
+                                                </svg>
+                                            </div>
+                                            <p class="text-xs font-semibold text-slate-700">Klik atau seret file ke sini</p>
+                                            <p class="text-[11px] text-slate-400 mt-0.5">JPG · PNG · PDF · Maks 2MB</p>
+                                        </div>
+
+                                        {{-- Preview file baru --}}
+                                        <div id="preview-{{ $jenisKey }}" style="{{ $dokAda ? '' : 'display:none' }}">
+                                            <div class="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-left">
+                                                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                                    <path d="M14 2v6h6"></path>
+                                                    <path d="m9 15 2 2 4-4"></path>
+                                                </svg>
+                                                <span class="min-w-0 flex-1">
+                                                    <span id="fname-{{ $jenisKey }}" class="block truncate text-xs font-semibold text-emerald-800">
+                                                        {{ $dokAda?->nama_file_asli ?? '' }}
+                                                    </span>
+                                                    <span id="fsize-{{ $jenisKey }}" class="block text-[11px] text-emerald-600">
+                                                        {{ $dokAda?->ukuranFormat() ?? '' }}
+                                                    </span>
+                                                </span>
+                                                <button type="button"
+                                                        onclick="hapusFile('{{ $jenisKey }}')"
+                                                        class="pointer-events-auto shrink-0 rounded-md p-1 text-rose-500 hover:bg-white/70 hover:text-rose-600 transition"
+                                                        aria-label="Hapus file">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                                        <circle cx="12" cy="12" r="9"></circle>
+                                                        <path d="m15 9-6 6"></path>
+                                                        <path d="m9 9 6 6"></path>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                            @if ($dokAda)
+                                                <p class="text-[11px] text-slate-400 mt-1.5">Klik untuk ganti file</p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
                             @endif
                         </div>
-                    </div>
-                    @if(!$sudahDiterima)
-                    <a href="{{ $dokAda->urlFile() }}" target="_blank"
-                       style="font-size:.8rem;color:inherit;flex-shrink:0">
-                        <i class="bi bi-eye"></i>
-                    </a>
-                    @endif
-                </div>
-                @endif
+                    @endforeach
 
-                {{-- Upload box --}}
-                @if($sudahDiterima)
-                {{-- Sudah diterima admin: terkunci --}}
-                <div class="upload-doc-box locked">
-                    <div class="ub-icon"><i class="bi bi-shield-check" style="color:#148f77"></i></div>
-                    <div class="ub-title" style="color:#148f77">Sudah Diverifikasi</div>
-                    <div class="ub-hint">Tidak dapat diganti</div>
-                </div>
-                @else
-                {{-- Bisa upload --}}
-                <div class="upload-doc-box {{ $dokAda ? 'has-file' : '' }}"
-                     id="box-{{ $jenisKey }}"
-                     ondragover="event.preventDefault();this.classList.add('drag-over')"
-                     ondragleave="this.classList.remove('drag-over')"
-                     ondrop="handleDrop(event,'{{ $jenisKey }}')">
-
-                    <input type="file"
-                           name="dokumen[{{ $jenisKey }}]"
-                           id="file-{{ $jenisKey }}"
-                           accept=".jpg,.jpeg,.png,.pdf"
-                           onchange="previewFile(this,'{{ $jenisKey }}')">
-
-                    {{-- Placeholder --}}
-                    <div id="placeholder-{{ $jenisKey }}"
-                         style="{{ $dokAda ? 'display:none' : '' }}">
-                        <div class="ub-icon"><i class="bi bi-cloud-upload"></i></div>
-                        <div class="ub-title">Klik atau seret file ke sini</div>
-                        <div class="ub-hint">JPG · PNG · PDF · Maks 2MB</div>
-                    </div>
-
-                    {{-- Preview file baru --}}
-                    <div id="preview-{{ $jenisKey }}"
-                         style="{{ $dokAda ? '' : 'display:none' }}">
-                        <div class="file-chip">
-                            <i class="bi bi-file-earmark-check fc-icon"></i>
-                            <span class="fc-name" id="fname-{{ $jenisKey }}">
-                                {{ $dokAda?->nama_file_asli ?? '' }}
-                            </span>
-                            <span class="fc-size" id="fsize-{{ $jenisKey }}">
-                                {{ $dokAda?->ukuranFormat() ?? '' }}
-                            </span>
-                            <button type="button" class="fc-rm"
-                                    onclick="hapusFile('{{ $jenisKey }}')">
-                                <i class="bi bi-x-circle"></i>
-                            </button>
-                        </div>
-                        @if($dokAda)
-                        <div style="font-size:.72rem;color:#6c757d;margin-top:4px">
-                            Klik untuk ganti file
-                        </div>
-                        @endif
-                    </div>
-
-                </div>
-                @endif
-
+                </div>{{-- /upload-grid --}}
             </div>
-            @endforeach
 
-        </div>{{-- /upload-grid --}}
-    </div>
+            {{-- ── Wizard Footer ── --}}
+            <div class="px-5 sm:px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div id="stepInfo" class="text-xs font-medium text-slate-500">Langkah 1 dari 3</div>
 
-    {{-- ── Tab Footer Navigation ── --}}
-    <div class="tab-footer-nav">
-        <div class="step-info" id="stepInfo">Langkah 1 dari 3</div>
-        <div class="d-flex gap-2">
-            <button type="button" class="btn btn-outline-secondary btn-sm px-3"
-                    id="btnPrev" onclick="prevTab()" style="display:none">
-                <i class="bi bi-arrow-left me-1"></i> Sebelumnya
-            </button>
-            <button type="button" class="btn btn-sm px-3"
-                    id="btnNext" onclick="nextTab()"
-                    style="background:#1a6b3a;color:#fff;border:none">
-                Selanjutnya <i class="bi bi-arrow-right ms-1"></i>
-            </button>
-            @if($mode === 'edit')
-            <a href="{{ route('user.pendaftaran.preview', $pendaftaran) }}"
-               id="btnPreviewSubmit"
-               class="btn btn-success btn-sm px-3"
-               style="display:none">
-                <i class="bi bi-eye me-1"></i>
-                Preview & Kirim
-            </a>
-            @endif
-            <button type="submit" id="btnSimpan"
-                    class="btn btn-success btn-sm px-3" style="display:none">
-                <i class="bi bi-save me-1"></i>
-                {{ $mode === 'edit' ? 'Simpan Perubahan' : 'Simpan Formulir' }}
-            </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btnPrev" onclick="prevTab()" style="display:none"
+                            class="inline-flex items-center gap-2 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-lg text-sm font-medium transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m12 19-7-7 7-7"></path>
+                            <path d="M19 12H5"></path>
+                        </svg>
+                        Sebelumnya
+                    </button>
+
+                    <button type="button" id="btnNext" onclick="nextTab()"
+                            class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-xs transition">
+                        Selanjutnya
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M5 12h14"></path>
+                            <path d="m12 5 7 7-7 7"></path>
+                        </svg>
+                    </button>
+
+                    @if ($mode === 'edit')
+                        <a href="{{ route('user.pendaftaran.preview', $pendaftaran) }}"
+                           id="btnPreviewSubmit"
+                           style="display:none"
+                           class="inline-flex items-center gap-2 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 px-4 py-2.5 rounded-lg text-sm font-medium transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            Preview &amp; Kirim
+                        </a>
+                    @endif
+
+                    <button type="submit" id="btnSimpan" style="display:none"
+                            class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium shadow-xs transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path>
+                            <path d="M17 21v-8H7v8"></path>
+                            <path d="M7 3v5h8"></path>
+                        </svg>
+                        {{ $mode === 'edit' ? 'Simpan Perubahan' : 'Simpan Formulir' }}
+                    </button>
+                </div>
+            </div>
+
         </div>
-    </div>
-
-</div>
-</form>
-
+    </form>
 @endsection
 
 @push('scripts')
-<script>
-// ══════════════════════════════════════════════
-// STATE
-// ══════════════════════════════════════════════
-let currentTab = 0;
-const totalTabs = 3;
-// Jenjang yang dipilih (mode create)
-let selectedJenjang = '{{ old("jenjang", $pendaftaran?->jenjang ?? "") }}';
+    <script>
+        // ══════════════════════════════════════════════
+        // STATE
+        // ══════════════════════════════════════════════
+        let currentTab = 0;
+        const totalTabs = 3;
+        // Jenjang yang dipilih (mode create)
+        let selectedJenjang = @json(old('jenjang', $pendaftaran?->jenjang ?? ''));
 
-// ══════════════════════════════════════════════
-// TAB NAVIGATION
-// ══════════════════════════════════════════════
-function goTab(idx) {
-    // Validasi tab 1 sebelum pindah ke tab 2 atau 3
-    if (idx > 0 && !validateTab0()) return;
-    if (idx > 1 && !validateTab1()) return;
+        const circleBase = 'w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold shrink-0 transition';
+        const circleStyles = {
+            pending: 'bg-white border-slate-200 text-slate-400',
+            active: 'bg-emerald-600 border-emerald-600 text-white ring-4 ring-emerald-100',
+            done: 'bg-emerald-50 border-emerald-200 text-emerald-600',
+        };
+        const checkIcon = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"></path></svg>';
 
-    // Sembunyikan semua tab
-    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab-nav-btn').forEach(b => b.classList.remove('active', 'done'));
+        function paintStep(i, state) {
+            const circle = document.getElementById('circle-' + i);
+            if (!circle) return;
+            circle.className = circleBase + ' ' + circleStyles[state];
+            circle.innerHTML = state === 'done' ? checkIcon : String(i + 1);
 
-    // Tampilkan tab yang dipilih
-    document.getElementById('tab-' + idx).classList.add('active');
-    document.getElementById('tabn-' + idx).classList.add('active');
-
-    // Update circle status
-    for (let i = 0; i < totalTabs; i++) {
-        const circle = document.getElementById('circle-' + i);
-        const navBtn = document.getElementById('tabn-' + i);
-        if (i < idx) {
-            circle.className = 'tab-step-circle done';
-            circle.innerHTML = '<i class="bi bi-check" style="font-size:.7rem"></i>';
-            navBtn.classList.add('done');
-        } else if (i === idx) {
-            circle.className = 'tab-step-circle active';
-            circle.textContent = i + 1;
-        } else {
-            circle.className = 'tab-step-circle pending';
-            circle.textContent = i + 1;
+            const label = document.getElementById('label-' + i);
+            if (label) {
+                label.classList.toggle('text-slate-900', state !== 'pending');
+                label.classList.toggle('text-slate-500', state === 'pending');
+            }
         }
-    }
 
-    // Progress bar
-    const persen = ((idx + 1) / totalTabs * 100).toFixed(0);
-    document.getElementById('progressFill').style.width = persen + '%';
+        // ══════════════════════════════════════════════
+        // TAB NAVIGATION
+        // ══════════════════════════════════════════════
+        function goTab(idx) {
+            // Validasi tab 1 sebelum pindah ke tab 2 atau 3
+            if (idx > 0 && !validateTab0()) return;
+            if (idx > 1 && !validateTab1()) return;
 
-    // Footer tombol
-    document.getElementById('stepInfo').textContent = 'Langkah ' + (idx+1) + ' dari ' + totalTabs;
-    document.getElementById('btnPrev').style.display   = idx === 0 ? 'none' : '';
-    document.getElementById('btnNext').style.display   = idx === totalTabs - 1 ? 'none' : '';
-    document.getElementById('btnSimpan').style.display = idx === totalTabs - 1 ? '{{ $mode === 'edit' ? 'none' : '' }}' : 'none';
-    @if($mode === 'edit')
-    const btnPreview = document.getElementById('btnPreviewSubmit');
-    if (btnPreview) {
-        btnPreview.style.display = idx === totalTabs - 1 ? '' : 'none';
-    }
-    @endif
+            // Sembunyikan semua tab
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.tab-nav-btn').forEach(b => b.classList.remove('active', 'done'));
 
-    currentTab = idx;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-}
+            // Tampilkan tab yang dipilih
+            document.getElementById('tab-' + idx).classList.remove('hidden');
+            document.getElementById('tabn-' + idx).classList.add('active');
 
-function nextTab() { goTab(currentTab + 1); }
-function prevTab() { goTab(currentTab - 1); }
+            // Update circle status
+            for (let i = 0; i < totalTabs; i++) {
+                if (i < idx) {
+                    paintStep(i, 'done');
+                    document.getElementById('tabn-' + i).classList.add('done');
+                } else if (i === idx) {
+                    paintStep(i, 'active');
+                } else {
+                    paintStep(i, 'pending');
+                }
+            }
 
-// ══════════════════════════════════════════════
-// VALIDASI PER TAB
-// ══════════════════════════════════════════════
-function validateTab0() {
-    // Cek jenjang dipilih (mode create)
-    @if($mode === 'create')
-    if (!selectedJenjang) {
-        alert('Pilih jenjang pendidikan terlebih dahulu.');
-        return false;
-    }
-    @endif
+            // Progress bar
+            const persen = ((idx + 1) / totalTabs * 100).toFixed(0);
+            document.getElementById('progressFill').style.width = persen + '%';
 
-    // Cek field wajib Tab 1
-    const required = ['nama_siswa','tanggal_lahir','jenis_kelamin','tempat_lahir','alamat'];
-    let valid = true;
-    required.forEach(name => {
-        const el = document.querySelector('[name="' + name + '"]');
-        if (el && !el.value.trim()) {
-            el.classList.add('is-invalid');
-            valid = false;
-        } else if (el) {
-            el.classList.remove('is-invalid');
+            // Footer tombol
+            document.getElementById('stepInfo').textContent = 'Langkah ' + (idx + 1) + ' dari ' + totalTabs;
+            document.getElementById('btnPrev').style.display = idx === 0 ? 'none' : '';
+            document.getElementById('btnNext').style.display = idx === totalTabs - 1 ? 'none' : '';
+            document.getElementById('btnSimpan').style.display = idx === totalTabs - 1 && '{{ $mode }}' !== 'edit' ? '' : 'none';
+            @if ($mode === 'edit')
+            const btnPreview = document.getElementById('btnPreviewSubmit');
+            if (btnPreview) {
+                btnPreview.style.display = idx === totalTabs - 1 ? '' : 'none';
+            }
+            @endif
+
+            currentTab = idx;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-    });
-    if (!valid) {
-        alert('Lengkapi semua field bertanda * di tab Data Siswa.');
-        return false;
-    }
-    return true;
-}
 
-function validateTab1() {
-    const required = ['nama_ayah','nama_ibu','no_hp_ortu'];
-    let valid = true;
-    required.forEach(name => {
-        const el = document.querySelector('[name="' + name + '"]');
-        if (el && !el.value.trim()) {
-            el.classList.add('is-invalid');
-            valid = false;
-        } else if (el) {
-            el.classList.remove('is-invalid');
+        function nextTab() { goTab(currentTab + 1); }
+        function prevTab() { goTab(currentTab - 1); }
+
+        // ══════════════════════════════════════════════
+        // VALIDASI PER TAB
+        // ══════════════════════════════════════════════
+        function markInvalid(el) {
+            el.classList.remove('border-slate-300');
+            el.classList.add('border-rose-400', 'ring-2', 'ring-rose-100');
         }
-    });
-    if (!valid) {
-        alert('Lengkapi semua field bertanda * di tab Data Orang Tua.');
-        return false;
-    }
-    return true;
-}
 
-// ══════════════════════════════════════════════
-// PILIH JENJANG (mode create)
-// ══════════════════════════════════════════════
-function pilihJenjang(jenjang, el) {
-    // Update state
-    selectedJenjang = jenjang;
+        function clearInvalid(el) {
+            el.classList.add('border-slate-300');
+            el.classList.remove('border-rose-400', 'ring-2', 'ring-rose-100');
+        }
 
-    // Update visual kartu
-    document.querySelectorAll('.jenjang-card-opt').forEach(c => c.classList.remove('selected'));
-    el.classList.add('selected');
+        function checkRequired(names, pesan) {
+            let valid = true;
+            names.forEach(name => {
+                const el = document.querySelector('[name="' + name + '"]');
+                if (!el) return;
 
-    // Set nilai radio
-    document.querySelectorAll('.jenjang-radio').forEach(r => r.checked = r.value === jenjang);
+                if (!el.value.trim()) {
+                    markInvalid(el);
+                    valid = false;
+                } else {
+                    clearInvalid(el);
+                }
+            });
 
-    // Tampilkan dokumen sesuai jenjang
-    filterDokumenByJenjang(jenjang);
-}
+            if (!valid) {
+                alert(pesan);
+                return false;
+            }
+            return true;
+        }
 
-function filterDokumenByJenjang(jenjang) {
-    const hint  = document.getElementById('hintPilihJenjang');
-    const grid  = document.getElementById('uploadGrid');
+        function validateTab0() {
+            // Cek jenjang dipilih (mode create)
+            @if ($mode === 'create')
+            if (!selectedJenjang) {
+                alert('Pilih jenjang pendidikan terlebih dahulu.');
+                return false;
+            }
+            @endif
 
-    if (!jenjang) {
-        if (hint) hint.style.display = '';
-        if (grid) grid.style.display = 'none';
-        return;
-    }
+            return checkRequired(
+                ['nama_siswa', 'tanggal_lahir', 'jenis_kelamin', 'tempat_lahir', 'alamat'],
+                'Lengkapi semua field bertanda * di langkah Data Siswa.'
+            );
+        }
 
-    if (hint) hint.style.display = 'none';
-    if (grid) grid.style.display = '';
+        function validateTab1() {
+            return checkRequired(
+                ['nama_ayah', 'nama_ibu', 'no_hp_ortu'],
+                'Lengkapi semua field bertanda * di langkah Data Orang Tua.'
+            );
+        }
 
-    document.querySelectorAll('.dokumen-upload-item').forEach(item => {
-        const jenjangList = item.dataset.jenjang.split(',');
-        item.style.display = jenjangList.includes(jenjang) ? '' : 'none';
-    });
-}
+        // ══════════════════════════════════════════════
+        // PILIH JENJANG (mode create)
+        // ══════════════════════════════════════════════
+        const cardBase = 'jenjang-card-opt relative rounded-xl border-2 p-4 text-center cursor-pointer transition';
+        const cardIdle = 'border-slate-200 bg-white hover:border-emerald-300 hover:bg-emerald-50/30';
+        const cardSelected = 'border-emerald-600 bg-emerald-50/40';
 
-// ══════════════════════════════════════════════
-// UPLOAD FILE
-// ══════════════════════════════════════════════
-function previewFile(input, key) {
-    const file = input.files[0];
-    if (!file) return;
+        function paintJenjangCard(card, selected) {
+            card.className = cardBase + ' ' + (selected ? cardSelected : cardIdle);
+            const check = card.querySelector('[data-check]');
+            if (check) check.classList.toggle('hidden', !selected);
+        }
 
-    // Validasi ukuran 2MB
-    if (file.size > 2 * 1024 * 1024) {
-        alert('Ukuran file terlalu besar! Maksimal 2MB.\nUkuran file Anda: ' + formatBytes(file.size));
-        input.value = '';
-        return;
-    }
+        function pilihJenjang(jenjang, el) {
+            // Update state
+            selectedJenjang = jenjang;
 
-    // Sembunyikan placeholder, tampilkan preview
-    document.getElementById('placeholder-' + key).style.display = 'none';
-    const preview = document.getElementById('preview-' + key);
-    preview.style.display = '';
-    document.getElementById('fname-' + key).textContent = file.name;
-    document.getElementById('fsize-' + key).textContent = formatBytes(file.size);
+            // Update visual kartu
+            document.querySelectorAll('.jenjang-card-opt').forEach(c => paintJenjangCard(c, c === el));
 
-    // Ubah tampilan box
-    const box = document.getElementById('box-' + key);
-    box.classList.add('has-file');
-    box.style.borderColor = '#148f77';
-    box.style.background  = '#f0faf5';
-}
+            // Set nilai radio
+            document.querySelectorAll('.jenjang-radio').forEach(r => r.checked = r.value === jenjang);
 
-function hapusFile(key) {
-    const input = document.getElementById('file-' + key);
-    if (input) input.value = '';
+            // Tampilkan dokumen sesuai jenjang
+            filterDokumenByJenjang(jenjang);
+        }
 
-    document.getElementById('placeholder-' + key).style.display = '';
-    document.getElementById('preview-' + key).style.display = 'none';
+        function filterDokumenByJenjang(jenjang) {
+            const hint = document.getElementById('hintPilihJenjang');
+            const grid = document.getElementById('uploadGrid');
 
-    const box = document.getElementById('box-' + key);
-    box.classList.remove('has-file');
-    box.style.borderColor = '';
-    box.style.background  = '';
-}
+            if (!jenjang) {
+                if (hint) hint.style.display = '';
+                if (grid) grid.style.display = 'none';
+                return;
+            }
 
-function handleDrop(event, key) {
-    event.preventDefault();
-    const box   = event.currentTarget;
-    box.classList.remove('drag-over');
+            if (hint) hint.style.display = 'none';
+            if (grid) grid.style.display = '';
 
-    const file  = event.dataTransfer.files[0];
-    const input = document.getElementById('file-' + key);
-    if (!file || !input) return;
+            document.querySelectorAll('.dokumen-upload-item').forEach(item => {
+                const jenjangList = item.dataset.jenjang.split(',');
+                item.style.display = jenjangList.includes(jenjang) ? '' : 'none';
+            });
+        }
 
-    // Inject file ke input
-    const dt = new DataTransfer();
-    dt.items.add(file);
-    input.files = dt.files;
-    previewFile(input, key);
-}
+        // ══════════════════════════════════════════════
+        // UPLOAD FILE
+        // ══════════════════════════════════════════════
+        function previewFile(input, key) {
+            const file = input.files[0];
+            if (!file) return;
 
-function formatBytes(bytes) {
-    if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB';
-    return Math.round(bytes / 1024) + ' KB';
-}
+            // Validasi ukuran 2MB
+            if (file.size > 2 * 1024 * 1024) {
+                alert('Ukuran file terlalu besar! Maksimal 2MB.\nUkuran file Anda: ' + formatBytes(file.size));
+                input.value = '';
+                return;
+            }
 
-// ══════════════════════════════════════════════
-// SUBMIT: Loading spinner
-// ══════════════════════════════════════════════
-document.getElementById('mainForm').addEventListener('submit', function(e) {
-    // Validasi tab 1 & 2 sebelum submit
-    if (!validateTab0() || !validateTab1()) {
-        e.preventDefault();
-        return;
-    }
-    const btn = document.getElementById('btnSimpan');
-    btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> Menyimpan...';
-});
+            // Sembunyikan placeholder, tampilkan preview
+            document.getElementById('placeholder-' + key).style.display = 'none';
+            document.getElementById('preview-' + key).style.display = '';
+            document.getElementById('fname-' + key).textContent = file.name;
+            document.getElementById('fsize-' + key).textContent = formatBytes(file.size);
 
-// ══════════════════════════════════════════════
-// INIT
-// ══════════════════════════════════════════════
-document.addEventListener('DOMContentLoaded', function() {
-    // Mode create: filter berkas jika jenjang sudah dipilih (dari old())
-    @if($mode === 'create')
-    if (selectedJenjang) {
-        filterDokumenByJenjang(selectedJenjang);
-        // Highlight kartu jenjang
-        document.querySelectorAll('.jenjang-card-opt').forEach(c => {
-            const radio = c.querySelector('.jenjang-radio');
-            if (radio && radio.value === selectedJenjang) c.classList.add('selected');
+            // Ubah tampilan box
+            const box = document.getElementById('box-' + key);
+            box.classList.add('border-emerald-500', 'bg-emerald-50/50');
+        }
+
+        function hapusFile(key) {
+            const input = document.getElementById('file-' + key);
+            if (input) input.value = '';
+
+            document.getElementById('placeholder-' + key).style.display = '';
+            document.getElementById('preview-' + key).style.display = 'none';
+
+            const box = document.getElementById('box-' + key);
+            if (box) box.classList.remove('border-emerald-500', 'bg-emerald-50/50');
+        }
+
+        function handleDrop(event, key) {
+            event.preventDefault();
+            const box = event.currentTarget;
+            box.classList.remove('border-emerald-500', 'bg-emerald-50/50');
+
+            const file = event.dataTransfer.files[0];
+            const input = document.getElementById('file-' + key);
+            if (!file || !input) return;
+
+            // Inject file ke input
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            input.files = dt.files;
+            previewFile(input, key);
+        }
+
+        function formatBytes(bytes) {
+            if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB';
+            return Math.round(bytes / 1024) + ' KB';
+        }
+
+        // ══════════════════════════════════════════════
+        // SUBMIT: Loading spinner
+        // ══════════════════════════════════════════════
+        document.getElementById('mainForm').addEventListener('submit', function (e) {
+            // Validasi tab 1 & 2 sebelum submit
+            if (!validateTab0() || !validateTab1()) {
+                e.preventDefault();
+                return;
+            }
+
+            const btn = document.getElementById('btnSimpan');
+            btn.disabled = true;
+            btn.innerHTML = '<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" opacity="0.25"></circle><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg> Menyimpan...';
         });
-    }
-    @endif
 
-    // Jika ada error validasi dari server, buka tab yang error
-    @if($errors->has('jenjang') || $errors->has('nama_siswa') || $errors->has('tanggal_lahir') || $errors->has('jenis_kelamin') || $errors->has('tempat_lahir') || $errors->has('alamat'))
-        goTab(0);
-    @elseif($errors->has('nama_ayah') || $errors->has('nama_ibu') || $errors->has('no_hp_ortu'))
-        goTab(1);
-    @endif
-});
-</script>
+        // ══════════════════════════════════════════════
+        // INIT
+        // ══════════════════════════════════════════════
+        document.addEventListener('DOMContentLoaded', function () {
+            // Mode create: filter berkas jika jenjang sudah dipilih (dari old())
+            @if ($mode === 'create')
+            if (selectedJenjang) {
+                filterDokumenByJenjang(selectedJenjang);
+                // Highlight kartu jenjang
+                document.querySelectorAll('.jenjang-card-opt').forEach(c => {
+                    const radio = c.querySelector('.jenjang-radio');
+                    paintJenjangCard(c, !!radio && radio.value === selectedJenjang);
+                });
+            }
+            @endif
+
+            // Jika ada error validasi dari server, buka tab yang error
+            @if ($errors->has('jenjang') || $errors->has('nama_siswa') || $errors->has('tanggal_lahir') || $errors->has('jenis_kelamin') || $errors->has('tempat_lahir') || $errors->has('alamat'))
+                goTab(0);
+            @elseif ($errors->has('nama_ayah') || $errors->has('nama_ibu') || $errors->has('no_hp_ortu'))
+                goTab(1);
+            @endif
+        });
+    </script>
 @endpush

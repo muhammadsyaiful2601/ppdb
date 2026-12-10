@@ -10,8 +10,22 @@
 
     {{-- Bootstrap 5 --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    {{-- Bootstrap Icons --}}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    {{-- Tailwind (utility untuk ikon/logo; preflight dimatikan agar tidak bentrok dengan Bootstrap) --}}
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            corePlugins: {
+                preflight: false
+            },
+            theme: {
+                extend: {
+                    boxShadow: {
+                        xs: '0 1px 2px 0 rgb(15 23 42 / 0.05)'
+                    }
+                }
+            }
+        };
+    </script>
     {{-- Favicon --}}
     <link rel="icon" type="image/png" href="{{ asset('storage/logo.jpeg') }}">
 </head>
@@ -302,17 +316,6 @@
         transform: translateY(-3px);
     }
 
-    .jenjang-icon {
-        width: 56px;
-        height: 56px;
-        border-radius: 14px;
-        margin: 0 auto 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 26px;
-    }
-
     .jenjang-name {
         font-size: 18px;
         font-weight: 700;
@@ -450,17 +453,6 @@
         height: 100%;
     }
 
-    .fitur-icon-wrap {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-        margin-bottom: 14px;
-    }
-
     .fitur-title {
         font-size: 14px;
         font-weight: 700;
@@ -497,23 +489,6 @@
         font-size: 13px;
         color: #4a5568;
         line-height: 1.6;
-    }
-
-    .check-icon {
-        width: 18px;
-        height: 18px;
-        background: #d5f5e3;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        margin-top: 1px;
-    }
-
-    .check-icon i {
-        font-size: 10px;
-        color: var(--secondary);
     }
 
     /* ===== JADWAL ===== */
@@ -700,6 +675,7 @@
         color: rgba(255, 255, 255, .6);
         text-decoration: none;
         margin-bottom: 8px;
+        overflow-wrap: anywhere;
     }
 
     .footer-link:hover {
@@ -764,8 +740,8 @@
     <nav class="navbar navbar-expand-lg">
         <div class="container">
             <a href="{{ route('landing') }}" class="navbar-brand">
-                <!-- Ganti teks PIJ dengan logo asli di sini -->
-                <img src="{{ asset('storage/logo.jpeg') }}" alt="Logo PIJ" height="50" class="me-2">
+                <img src="{{ asset('storage/logo.jpeg') }}" alt="Logo SD IT Nurul Ummah Tigo Jangko"
+                    class="h-9 w-9 object-contain rounded-lg">
 
                 <div>
                     <div class="brand-name">SD IT NURUL UMMAH TIGO JANGKO</div>
@@ -786,12 +762,19 @@
                     <li class="nav-item"><a class="nav-link" href="#faq">FAQ</a></li>
                 </ul>
                 <div class="d-flex gap-2 align-items-center">
-                    <a href="{{ route('login') }}" class="btn-masuk">Masuk</a>
-                    <a href="{{ route('register') }}" class="btn-daftar-nav">
-                        <i class="bi bi-pencil-square me-1"></i> Daftar Sekarang
-                    </a>
+                    @if ($spmbDibuka)
+                        <a href="{{ route('register') }}" class="btn-daftar-nav inline-flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 20h9"></path>
+                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+                            </svg>
+                            Daftar Sekarang
+                        </a>
+                    @endif
                 </div>
             </div>
+            <a href="{{ route('login') }}" class="btn-masuk ms-auto">Login</a>
         </div>
     </nav>
 
@@ -900,7 +883,10 @@
                    cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center"
                 onmouseover="this.style.background='rgba(255,255,255,.25)'"
                 onmouseout="this.style.background='rgba(255,255,255,.15)'">
-                <i class="bi bi-chevron-left"></i>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75"
+                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6"></path>
+                </svg>
             </button>
             <button onclick="nextSlide()"
                 style="position:absolute;right:20px;top:50%;transform:translateY(-50%);
@@ -909,7 +895,10 @@
                    cursor:pointer;transition:background .2s;display:flex;align-items:center;justify-content:center"
                 onmouseover="this.style.background='rgba(255,255,255,.25)'"
                 onmouseout="this.style.background='rgba(255,255,255,.15)'">
-                <i class="bi bi-chevron-right"></i>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75"
+                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6"></path>
+                </svg>
             </button>
         @endif
 
@@ -920,7 +909,17 @@
                 background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);
                 color:rgba(255,255,255,.8);font-size:.72rem;font-weight:600;
                 padding:4px 12px;border-radius:20px;display:flex;align-items:center;gap:5px">
-                <i class="bi bi-image" id="mediaIcon"></i>
+                <svg id="mediaIconPhoto" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="9" cy="9" r="2"></circle>
+                    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                </svg>
+                <svg id="mediaIconVideo" class="w-3.5 h-3.5 hidden" fill="none" stroke="currentColor" stroke-width="1.75"
+                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polygon points="10 8 16 12 10 16 10 8"></polygon>
+                </svg>
                 <span id="mediaLabel">Foto</span>
             </div>
         @endif
@@ -963,16 +962,22 @@
 
             {{-- Tombol CTA --}}
             <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
-                <a href="{{ route('register') }}"
-                    style="background:#1D9E75;color:#fff;padding:14px 32px;border-radius:12px;
-                      font-size:.95rem;font-weight:700;text-decoration:none;
-                      display:inline-flex;align-items:center;gap:8px;
-                      transition:background .2s,transform .15s;box-shadow:0 4px 16px rgba(29,158,117,.4)"
-                    onmouseover="this.style.background='#0F6E56';this.style.transform='translateY(-2px)'"
-                    onmouseout="this.style.background='#1D9E75';this.style.transform='translateY(0)'">
-                    <i class="bi bi-pencil-square"></i>
-                    {{ $konten['hero']['btn_daftar'] ?? 'Mulai Pendaftaran' }}
-                </a>
+                @if ($spmbDibuka)
+                    <a href="{{ route('register') }}"
+                        style="background:#1D9E75;color:#fff;padding:14px 32px;border-radius:12px;
+                          font-size:.95rem;font-weight:700;text-decoration:none;
+                          display:inline-flex;align-items:center;gap:8px;
+                          transition:background .2s,transform .15s;box-shadow:0 4px 16px rgba(29,158,117,.4)"
+                        onmouseover="this.style.background='#0F6E56';this.style.transform='translateY(-2px)'"
+                        onmouseout="this.style.background='#1D9E75';this.style.transform='translateY(0)'">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+                        </svg>
+                        {{ $konten['hero']['btn_daftar'] ?? 'Mulai Pendaftaran' }}
+                    </a>
+                @endif
                 <a href="#jadwal"
                     style="background:rgba(255,255,255,.12);color:#fff;padding:14px 32px;
                       border-radius:12px;font-size:.95rem;font-weight:600;text-decoration:none;
@@ -980,7 +985,11 @@
                       border:1.5px solid rgba(255,255,255,.4);transition:background .2s,transform .15s"
                     onmouseover="this.style.background='rgba(255,255,255,.22)';this.style.transform='translateY(-2px)'"
                     onmouseout="this.style.background='rgba(255,255,255,.12)';this.style.transform='translateY(0)'">
-                    <i class="bi bi-play-circle"></i>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polygon points="10 8 16 12 10 16 10 8"></polygon>
+                    </svg>
                     {{ $konten['hero']['btn_info'] ?? 'Pelajari Alurnya' }}
                 </a>
             </div>
@@ -1025,7 +1034,14 @@
                 {{-- SDIT --}}
                 <div class="col-md-5">
                     <div class="jenjang-card sdit-card">
-                        <div class="jenjang-icon" style="background:#eaf3fb">📚</div>
+                        <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M22 10v6"></path>
+                                <path d="M2 10 12 5l10 5-10 5-10-5Z"></path>
+                                <path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"></path>
+                            </svg>
+                        </div>
                         <div class="jenjang-name" style="color: var(--primary)">SDIT</div>
                         <div class="jenjang-full">Sekolah Dasar Islam Terpadu</div>
                         <div class="jenjang-desc">
@@ -1059,20 +1075,39 @@
                         Ikuti langkah-langkah berikut untuk menyelesaikan proses pendaftaran dengan mudah.
                     </p>
                     <div class="mt-4">
-                        <a href="{{ route('register') }}" class="btn-hero-primary"
-                            style="font-size:14px; padding: 12px 24px">
-                            <i class="bi bi-arrow-right-circle"></i> Mulai Sekarang
-                        </a>
+                        @if ($spmbDibuka)
+                            <a href="{{ route('register') }}" class="btn-hero-primary"
+                                style="font-size:14px; padding: 12px 24px">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="m12 16 4-4-4-4"></path>
+                                    <path d="M8 12h8"></path>
+                                </svg>
+                                Mulai Sekarang
+                            </a>
+                        @endif
                     </div>
                 </div>
                 <div class="col-md-8">
                     {{-- Tab --}}
                     <div class="alur-tab-wrapper">
-                        <button class="alur-tab-btn active" onclick="switchTab('user', this)">
-                            <i class="bi bi-person me-1"></i> Alur Pendaftar
+                        <button class="alur-tab-btn active inline-flex items-center gap-1.5" onclick="switchTab('user', this)">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                            Alur Pendaftar
                         </button>
-                        <button class="alur-tab-btn" onclick="switchTab('admin', this)">
-                            <i class="bi bi-person-badge me-1"></i> Alur Panitia
+                        <button class="alur-tab-btn inline-flex items-center gap-1.5" onclick="switchTab('admin', this)">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                                <path d="m9 14 2 2 4-4"></path>
+                            </svg>
+                            Alur Panitia
                         </button>
                     </div>
 
@@ -1200,36 +1235,36 @@
                 @php
                     $fiturs = [
                         [
-                            'icon' => 'bi-speedometer2',
-                            'bg' => '#eaf3fb',
+                            'svg' =>
+                                '<path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path>',
                             'title' => 'Dashboard Realtime',
                             'desc' =>
                                 'Pantau status pendaftaran kapan saja. Semua informasi tersedia dalam satu halaman yang ringkas.',
                         ],
                         [
-                            'icon' => 'bi-bell-fill',
-                            'bg' => '#e8f8f5',
+                            'svg' =>
+                                '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>',
                             'title' => 'Notifikasi Otomatis',
                             'desc' =>
                                 'Pemberitahuan langsung muncul di dashboard saat ada perubahan status verifikasi atau hasil seleksi.',
                         ],
                         [
-                            'icon' => 'bi-cloud-upload-fill',
-                            'bg' => '#f3e8fb',
+                            'svg' =>
+                                '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="M12 12v9"></path><path d="m16 16-4-4-4 4"></path>',
                             'title' => 'Upload Dokumen Online',
                             'desc' =>
                                 'Upload bukti pembayaran dan dokumen persyaratan langsung dari browser. Dukungan format JPG, PNG, dan PDF.',
                         ],
                         [
-                            'icon' => 'bi-shield-check',
-                            'bg' => '#e8f8f5',
+                            'svg' =>
+                                '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path>',
                             'title' => 'Verifikasi Transparan',
                             'desc' =>
                                 'Setiap dokumen diverifikasi admin dengan keterangan yang jelas. Anda tahu alasan jika ada penolakan.',
                         ],
                         [
-                            'icon' => 'bi-whatsapp',
-                            'bg' => '#e8faf0',
+                            'svg' =>
+                                '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path><path d="M8 12h.01"></path><path d="M12 12h.01"></path><path d="M16 12h.01"></path>',
                             'title' => 'Integrasi WhatsApp',
                             'desc' =>
                                 'Link grup WhatsApp diberikan secara otomatis kepada pendaftar yang dinyatakan lulus.',
@@ -1239,8 +1274,11 @@
                 @foreach ($fiturs as $f)
                     <div class="col-md-4 col-6">
                         <div class="fitur-card">
-                            <div class="fitur-icon-wrap" style="background: {{ $f['bg'] }}">
-                                <i class="bi {{ $f['icon'] }}" style="color: #2c3e50; font-size: 18px;"></i>
+                            <div class="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center mb-3.5">
+                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    {!! $f['svg'] !!}
+                                </svg>
                             </div>
                             <div class="fitur-title">{{ $f['title'] }}</div>
                             <div class="fitur-desc">{{ $f['desc'] }}</div>
@@ -1269,20 +1307,40 @@
                         <div class="syarat-col-title"
                             style="color: var(--primary); font-weight: bold; margin-bottom: 20px;">SDIT</div>
                         <div class="syarat-item">
-                            <div class="check-icon"><i class="bi bi-check"></i></div>Akta kelahiran anak
+                            <svg class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="m8.5 12.5 2.5 2.5 4.5-5"></path>
+                            </svg>Akta kelahiran anak
                         </div>
                         <div class="syarat-item">
-                            <div class="check-icon"><i class="bi bi-check"></i></div>Kartu Keluarga (KK)
+                            <svg class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="m8.5 12.5 2.5 2.5 4.5-5"></path>
+                            </svg>Kartu Keluarga (KK)
                         </div>
                         <div class="syarat-item">
-                            <div class="check-icon"><i class="bi bi-check"></i></div>Pas foto 3×4
+                            <svg class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="m8.5 12.5 2.5 2.5 4.5-5"></path>
+                            </svg>Pas foto 3×4
                         </div>
                         <div class="syarat-item">
-                            <div class="check-icon"><i class="bi bi-check"></i></div>Rapor TK/PAUD <span
+                            <svg class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="m8.5 12.5 2.5 2.5 4.5-5"></path>
+                            </svg>Rapor TK/PAUD <span
                                 style="color:#999;font-size:11px">(opsional)</span>
                         </div>
                         <div class="syarat-item">
-                            <div class="check-icon"><i class="bi bi-check"></i></div>Bukti pembayaran pendaftaran
+                            <svg class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="m8.5 12.5 2.5 2.5 4.5-5"></path>
+                            </svg>Bukti pembayaran pendaftaran
                         </div>
                     </div>
                 </div>
@@ -1290,29 +1348,46 @@
 
             {{-- Bagian bawah tidak berubah --}}
             <div style="background:#fff8e1;border:1px solid #ffe082;border-radius:10px;padding:16px">
-                <div class="fw-bold mb-2" style="color:#e65100;font-size:14px">
-                    <i class="bi bi-building me-1"></i>
+                <div class="fw-bold mb-2 d-flex align-items-center gap-2" style="color:#e65100;font-size:14px">
+                    <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75"
+                         stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <path d="M12 9v4"></path>
+                        <path d="M12 17h.01"></path>
+                    </svg>
                     Dibawa Saat Hadir Tes / Wawancara (Dokumen Asli)
                 </div>
                 <div class="row">
                     <div class="col-md-6">
                         <div class="syarat-item">
-                            <div class="check-icon" style="background:#fff3e0"><i class="bi bi-check"
-                                    style="color:#e67e22"></i></div>Akta kelahiran <strong>asli</strong>
+                            <svg class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="m8.5 12.5 2.5 2.5 4.5-5"></path>
+                            </svg>Akta kelahiran <strong>asli</strong>
                         </div>
                         <div class="syarat-item">
-                            <div class="check-icon" style="background:#fff3e0"><i class="bi bi-check"
-                                    style="color:#e67e22"></i></div>Kartu Keluarga <strong>asli</strong>
+                            <svg class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="m8.5 12.5 2.5 2.5 4.5-5"></path>
+                            </svg>Kartu Keluarga <strong>asli</strong>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="syarat-item">
-                            <div class="check-icon" style="background:#fff3e0"><i class="bi bi-check"
-                                    style="color:#e67e22"></i></div>Print bukti pendaftaran dari dashboard
+                            <svg class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="m8.5 12.5 2.5 2.5 4.5-5"></path>
+                            </svg>Print bukti pendaftaran dari dashboard
                         </div>
                         <div class="syarat-item">
-                            <div class="check-icon" style="background:#fff3e0"><i class="bi bi-check"
-                                    style="color:#e67e22"></i></div>Pas foto terbaru (2 lembar, 3×4)
+                            <svg class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="m8.5 12.5 2.5 2.5 4.5-5"></path>
+                            </svg>Pas foto terbaru (2 lembar, 3×4)
                         </div>
                     </div>
                 </div>
@@ -1435,7 +1510,14 @@
                     <div class="mt-4">
                         <a href="https://api.whatsapp.com/send?phone=6282285337920&text=Assalamualaikum,%20saya%20ingin%20bertanya%20tentang%20PPDB%20SD%20IT%20Nurul%20Ummahtigo%20Jangko."
                             target="_blank" class="btn-hero-outline" style="font-size: 13px; padding: 10px 20px;">
-                            <i class="bi bi-whatsapp"></i> Hubungi via WhatsApp
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path>
+                                <path d="M8 12h.01"></path>
+                                <path d="M12 12h.01"></path>
+                                <path d="M16 12h.01"></path>
+                            </svg>
+                            Hubungi via WhatsApp
                         </a>
                     </div>
                 </div>
@@ -1479,7 +1561,11 @@
                         <div class="faq-item">
                             <div class="faq-question" onclick="toggleFaq({{ $i }})">
                                 {{ $faq['q'] }}
-                                <i class="bi bi-chevron-down faq-icon" id="faq-icon-{{ $i }}"></i>
+                                <svg class="w-4 h-4 text-slate-400 transition-transform faq-icon" id="faq-icon-{{ $i }}"
+                                     fill="none" stroke="currentColor" stroke-width="1.75"
+                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="m6 9 6 6 6-6"></path>
+                                </svg>
                             </div>
                             <div class="faq-answer" id="faq-ans-{{ $i }}">{{ $faq['a'] }}</div>
                         </div>
@@ -1502,11 +1588,24 @@
                     kepada SD IT NURUL UMMAH TIGO JANGKO. Pendaftaran online, mudah, dan transparan.
                 </p>
                 <div class="d-flex gap-3 justify-content-center flex-wrap">
-                    <a href="{{ route('register') }}" class="btn-cta-white">
-                        <i class="bi bi-pencil-square me-1"></i> Daftar Sekarang
-                    </a>
-                    <a href="{{ route('login') }}" class="btn-cta-ghost">
-                        <i class="bi bi-box-arrow-in-right me-1"></i> Sudah Punya Akun? Masuk
+                    @if ($spmbDibuka)
+                        <a href="{{ route('register') }}" class="btn-cta-white inline-flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 20h9"></path>
+                                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+                            </svg>
+                            Daftar Sekarang
+                        </a>
+                    @endif
+                    <a href="{{ route('login') }}" class="btn-cta-ghost inline-flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75"
+                             stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                            <path d="m10 17 5-5-5-5"></path>
+                            <path d="M15 12H3"></path>
+                        </svg>
+                        Sudah Punya Akun? Masuk
                     </a>
                 </div>
             </div>
@@ -1519,8 +1618,12 @@
                 <div class="col-md-3 col-6">
                     <div class="text-center p-3"
                         style="background: #fff; border-radius: 12px; border: 1px solid #e0e8f0; height: 100%;">
-                        <i class="bi bi-telephone-fill"
-                            style="color: var(--primary); font-size: 20px; margin-bottom: 8px; display: block;"></i>
+                        <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center mx-auto mb-2">
+                            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                        </div>
                         <div style="font-size: 12px; font-weight: 700; color: #0f1f3d;">Telepon</div>
                         <div style="font-size: 12px; color: var(--text-muted);">(021) 1234-5678</div>
                     </div>
@@ -1530,10 +1633,15 @@
                 <div class="col-md-3 col-6">
                     <div class="text-center p-3"
                         style="background: #fff; border-radius: 12px; border: 1px solid #e0e8f0; height: 100%;">
-                        <i class="bi bi-envelope-fill"
-                            style="color: var(--primary); font-size: 20px; margin-bottom: 8px; display: block;"></i>
+                        <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center mx-auto mb-2">
+                            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                            </svg>
+                        </div>
                         <div style="font-size: 12px; font-weight: 700; color: #0f1f3d;">Email</div>
-                        <div style="font-size: 12px; color: var(--text-muted);">PPDB@sditnurulummahtigojangko.sch.id</div>
+                        <div style="font-size: 12px; color: var(--text-muted); overflow-wrap: anywhere;">PPDB@sditnurulummahtigojangko.sch.id</div>
                     </div>
                 </div>
 
@@ -1541,8 +1649,13 @@
                 <div class="col-md-3 col-6">
                     <div class="text-center p-3"
                         style="background: #fff; border-radius: 12px; border: 1px solid #e0e8f0; height: 100%;">
-                        <i class="bi bi-clock-fill"
-                            style="color: var(--primary); font-size: 20px; margin-bottom: 8px; display: block;"></i>
+                        <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center mx-auto mb-2">
+                            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                                 stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 6v6l4 2"></path>
+                            </svg>
+                        </div>
                         <div style="font-size: 12px; font-weight: 700; color: #0f1f3d;">Jam Layanan</div>
                         <div style="font-size: 12px; color: var(--text-muted);">Senin–Jumat<br>08.00–16.00 WIB</div>
                     </div>
@@ -1556,8 +1669,13 @@
                             style="background: #fff; border-radius: 12px; border: 1px solid #e0e8f0; transition: transform 0.3s; height: 100%;"
                             onmouseover="this.style.transform='translateY(-5px)'"
                             onmouseout="this.style.transform='translateY(0)'">
-                            <i class="bi bi-geo-alt-fill"
-                                style="color: var(--primary); font-size: 20px; margin-bottom: 8px; display: block;"></i>
+                            <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center mx-auto mb-2">
+                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75"
+                                     stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                            </div>
                             <div style="font-size: 12px; font-weight: 700; color: #0f1f3d;">Lokasi</div>
                             <div style="font-size: 11px; color: var(--text-muted);">Jl. Contoh No. 1<br>Kota Anda</div>
                             <span class="badge bg-light text-primary mt-2" style="font-size: 10px;">Lihat Peta</span>
@@ -1576,8 +1694,11 @@
         <div class="container">
             <div class="row g-4 mb-4">
                 <div class="col-md-4">
-                    <div class="d-flex align-items-center gap-2 mb-3">
-                        <img src="{{ asset('storage/logo.jpeg') }}" alt="Logo SD IT NURUL UMMAH TIGO JANGKO" height="40" class="me-2">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="bg-white p-1.5 rounded-lg shadow-xs shrink-0">
+                            <img src="{{ asset('storage/logo.jpeg') }}" alt="Logo SD IT NURUL UMMAH TIGO JANGKO"
+                                class="h-9 w-9 object-contain rounded">
+                        </div>
                         <div class="footer-logo-text">SD IT NURUL UMMAHT IGO JANGKO</div>
                     </div>
                     <div class="footer-tagline">
@@ -1597,7 +1718,9 @@
                 </div>
                 <div class="col-md-2">
                     <div class="footer-heading">Akun</div>
-                    <a href="{{ route('register') }}" class="footer-link">Daftar Baru</a>
+                    @if ($spmbDibuka)
+                        <a href="{{ route('register') }}" class="footer-link">Daftar Baru</a>
+                    @endif
                     <a href="{{ route('login') }}" class="footer-link">Login</a>
                     <a href="{{ route('login') }}" class="footer-link">Dashboard</a>
                 </div>
@@ -1709,7 +1832,8 @@
                 // Handle video slide
                 const videoSlide = document.getElementById('videoSlide');
                 const heroVideo = document.getElementById('heroVideo');
-                const mediaIcon = document.getElementById('mediaIcon');
+                const mediaIconPhoto = document.getElementById('mediaIconPhoto');
+                const mediaIconVideo = document.getElementById('mediaIconVideo');
                 const mediaLabel = document.getElementById('mediaLabel');
 
                 if (videoSlide) {
@@ -1717,11 +1841,13 @@
                     if (isVideoSlide && heroVideo) {
                         heroVideo.currentTime = 0;
                         heroVideo.play().catch(() => {});
-                        if (mediaIcon) mediaIcon.className = 'bi bi-play-circle-fill';
+                        if (mediaIconPhoto) mediaIconPhoto.classList.add('hidden');
+                        if (mediaIconVideo) mediaIconVideo.classList.remove('hidden');
                         if (mediaLabel) mediaLabel.textContent = 'Video';
                     } else {
                         if (heroVideo) heroVideo.pause();
-                        if (mediaIcon) mediaIcon.className = 'bi bi-image';
+                        if (mediaIconPhoto) mediaIconPhoto.classList.remove('hidden');
+                        if (mediaIconVideo) mediaIconVideo.classList.add('hidden');
                         if (mediaLabel) mediaLabel.textContent = 'Foto';
                     }
                 }

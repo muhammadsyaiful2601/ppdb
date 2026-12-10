@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
 class PengaturanSpmb extends \Illuminate\Database\Eloquent\Model
@@ -24,5 +25,14 @@ class PengaturanSpmb extends \Illuminate\Database\Eloquent\Model
     public function scopeAktif($query)
     {
         return $query->where('is_aktif', true);
+    }
+
+    public static function terbaruPerJenjang(): Collection
+    {
+        return static::query()
+            ->orderByDesc('id')
+            ->get()
+            ->unique('jenjang')
+            ->keyBy('jenjang');
     }
 }

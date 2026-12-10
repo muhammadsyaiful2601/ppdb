@@ -2,217 +2,182 @@
 @section('title', 'Upload Dokumen')
 
 @section('content')
-
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h5 class="mb-0"><i class="bi bi-folder-fill me-2"></i>Upload Dokumen Pendaftaran</h5>
-        <small class="text-muted">
-            {{ $pendaftaran->jenjang }} — {{ $pendaftaran->nama_siswa }}
-            <span class="badge bg-secondary ms-1">#{{ $pendaftaran->nomor_pendaftaran }}</span>
-        </small>
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Upload Dokumen Pendaftaran</h1>
+            <p class="mt-1 text-sm text-slate-500">
+                {{ $pendaftaran->jenjang }} — {{ $pendaftaran->nama_siswa }}
+                <span class="ml-1 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">#{{ $pendaftaran->nomor_pendaftaran }}</span>
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('dokumen.download-all', $pendaftaran) }}"
+                class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700">
+                Download Semua Dokumen
+            </a>
+            <a href="{{ route('user.pendaftaran.index') }}"
+                class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
+                </svg>
+                Kembali
+            </a>
+        </div>
     </div>
-    <a href="{{ route('user.pendaftaran.index') }}" class="btn btn-sm btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Kembali
-    </a>
-</div>
 
-{{-- ── Progress Kelengkapan Dokumen ── --}}
-@php
-    $totalWajib   = $kelengkapan['total_wajib'];
-    $totalSelesai = $kelengkapan['total_selesai'];
-    $persen       = $totalWajib > 0 ? round(($totalSelesai / $totalWajib) * 100) : 0;
-@endphp
+    @php
+        $totalWajib = $kelengkapan['total_wajib'];
+        $totalSelesai = $kelengkapan['total_selesai'];
+        $persen = $totalWajib > 0 ? round(($totalSelesai / $totalWajib) * 100) : 0;
+    @endphp
 
-<div class="card mb-4">
-    <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="fw-semibold" style="font-size:.9rem">
-                Kelengkapan Dokumen Wajib
-            </span>
-            <span class="fw-bold" style="color: {{ $kelengkapan['lengkap'] ? '#148f77' : '#e67e22' }}">
+    <section class="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-slate-800">Kelengkapan Dokumen Wajib</h2>
+            <span class="text-sm font-semibold {{ $kelengkapan['lengkap'] ? 'text-emerald-700' : 'text-amber-700' }}">
                 {{ $totalSelesai }} / {{ $totalWajib }} dokumen diterima
             </span>
         </div>
-        <div class="progress" style="height: 10px; border-radius: 10px;">
-            <div class="progress-bar" role="progressbar"
-                 style="width: {{ $persen }}%;
-                        background: {{ $kelengkapan['lengkap'] ? '#148f77' : '#e67e22' }};
-                        border-radius: 10px;"
-                 aria-valuenow="{{ $persen }}" aria-valuemin="0" aria-valuemax="100">
-            </div>
+        <div class="h-2.5 overflow-hidden rounded-full bg-slate-100" role="progressbar"
+            aria-valuenow="{{ $persen }}" aria-valuemin="0" aria-valuemax="100"
+            aria-label="Kelengkapan dokumen {{ $persen }} persen">
+            <div class="h-full rounded-full transition-all {{ $kelengkapan['lengkap'] ? 'bg-emerald-600' : 'bg-amber-500' }}"
+                style="width: {{ $persen }}%"></div>
         </div>
         @if($kelengkapan['lengkap'])
-            <div class="alert alert-success mt-3 mb-0 py-2">
-                <i class="bi bi-check-circle-fill me-1"></i>
-                <strong>Semua dokumen wajib sudah diterima!</strong>
-                Proses verifikasi berkas Anda sudah lengkap.
+            <div class="mt-4 flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" />
+                </svg>
+                <p><strong>Semua dokumen wajib sudah diterima!</strong> Proses verifikasi berkas Anda sudah lengkap.</p>
             </div>
         @else
-            <p class="text-muted mt-2 mb-0" style="font-size: .82rem;">
-                <i class="bi bi-info-circle me-1"></i>
-                Upload semua dokumen wajib untuk melengkapi proses pendaftaran.
-                Dokumen yang ditolak harap diupload ulang.
+            <p class="mt-3 flex items-start gap-2 text-sm text-slate-500">
+                <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-4m0-4h.01" />
+                </svg>
+                Upload semua dokumen wajib untuk melengkapi proses pendaftaran. Dokumen yang ditolak harap diupload ulang.
             </p>
         @endif
-    </div>
-</div>
+    </section>
 
-{{-- ── Daftar Dokumen per Jenis ── --}}
-<div class="row g-3">
-    @foreach($kelengkapan['detail'] as $jenisKey => $item)
-    @php
-        $info   = $item['info'];
-        $dokumen= $item['dokumen'];
-        $status = $item['status'];   // belum_upload / menunggu / diterima / ditolak
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        @foreach($kelengkapan['detail'] as $jenisKey => $item)
+            @php
+                $info = $item['info'];
+                $dokumen = $item['dokumen'];
+                $status = $item['status'];
+                $statusConfig = match($status) {
+                    'diterima' => ['label' => 'Diterima', 'classes' => 'border-emerald-200 bg-emerald-50 text-emerald-700', 'icon' => 'check'],
+                    'ditolak' => ['label' => 'Ditolak — Upload Ulang', 'classes' => 'border-rose-200 bg-rose-50 text-rose-700', 'icon' => 'cross'],
+                    'menunggu' => ['label' => 'Menunggu Verifikasi', 'classes' => 'border-amber-200 bg-amber-50 text-amber-700', 'icon' => 'clock'],
+                    default => ['label' => 'Belum Diupload', 'classes' => 'border-slate-200 bg-slate-50 text-slate-600', 'icon' => 'upload'],
+                };
+                $borderColor = match($status) {
+                    'diterima' => 'border-l-emerald-500',
+                    'ditolak' => 'border-l-rose-500',
+                    'menunggu' => 'border-l-amber-500',
+                    default => 'border-l-slate-300',
+                };
+            @endphp
 
-        // Warna & teks status
-        $statusConfig = match($status) {
-            'diterima'     => ['bg' => '#d5f5e3', 'color' => '#148f77', 'icon' => 'bi-check-circle-fill', 'teks' => 'Diterima'],
-            'ditolak'      => ['bg' => '#fadbd8', 'color' => '#c0392b', 'icon' => 'bi-x-circle-fill',     'teks' => 'Ditolak — Upload Ulang'],
-            'menunggu'     => ['bg' => '#fef9e7', 'color' => '#e67e22', 'icon' => 'bi-hourglass-split',   'teks' => 'Menunggu Verifikasi'],
-            default        => ['bg' => '#f0f4f8', 'color' => '#6c757d', 'icon' => 'bi-cloud-upload',      'teks' => 'Belum Diupload'],
-        };
-
-        $borderColor = match($status) {
-            'diterima' => '#148f77',
-            'ditolak'  => '#e74c3c',
-            'menunggu' => '#e67e22',
-            default    => '#dee2e6',
-        };
-    @endphp
-
-    <div class="col-md-6">
-        <div class="card h-100" style="border-left: 4px solid {{ $borderColor }};">
-            <div class="card-body">
-
-                {{-- Header: Ikon + Nama Dokumen + Status --}}
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <div style="width:38px;height:38px;border-radius:10px;
-                                    background:{{ $statusConfig['bg'] }};
-                                    display:flex;align-items:center;justify-content:center;flex-shrink:0">
-                            <i class="bi {{ $info['icon'] }}"
-                               style="color:{{ $statusConfig['color'] }};font-size:1.1rem"></i>
+            <section class="rounded-xl border border-slate-200 border-l-4 {{ $borderColor }} bg-white p-5 shadow-xs">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex min-w-0 items-center gap-3">
+                        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg {{ $statusConfig['classes'] }}">
+                            @if($statusConfig['icon'] === 'check')
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m5 12 4 4L19 6" /></svg>
+                            @elseif($statusConfig['icon'] === 'cross')
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m18 6-12 12M6 6l12 12" /></svg>
+                            @elseif($statusConfig['icon'] === 'clock')
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2" /></svg>
+                            @else
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L7 9m5-5 5 5M4 16v4h16v-4" /></svg>
+                            @endif
                         </div>
-                        <div>
-                            <div class="fw-semibold" style="font-size:.9rem">
+                        <div class="min-w-0">
+                            <h2 class="truncate text-sm font-semibold text-slate-900">
                                 {{ $info['label'] }}
                                 @if($info['opsional'])
-                                    <span class="badge bg-secondary ms-1" style="font-size:.65rem">Opsional</span>
+                                    <span class="ml-1 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">Opsional</span>
                                 @else
-                                    <span class="badge" style="background:#e8f4fd;color:#1a6b3a;font-size:.65rem">Wajib</span>
+                                    <span class="ml-1 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">Wajib</span>
                                 @endif
-                            </div>
-                            <small class="text-muted">{{ $info['info'] }}</small>
+                            </h2>
+                            <p class="mt-0.5 text-xs text-slate-500">{{ $info['info'] }}</p>
                         </div>
                     </div>
                 </div>
 
-                {{-- Status Badge --}}
-                <div class="mb-3">
-                    <span style="display:inline-flex;align-items:center;gap:5px;
-                                 background:{{ $statusConfig['bg'] }};
-                                 color:{{ $statusConfig['color'] }};
-                                 padding:4px 12px;border-radius:20px;font-size:.8rem;font-weight:600">
-                        <i class="bi {{ $statusConfig['icon'] }}"></i>
-                        {{ $statusConfig['teks'] }}
+                <div class="mt-4">
+                    <span class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium {{ $statusConfig['classes'] }}">
+                        {{ $statusConfig['label'] }}
                     </span>
                 </div>
 
-                {{-- Info Dokumen yang Ada --}}
                 @if($dokumen)
-                <div class="mb-3 p-2 rounded" style="background:#f8fafc;border:1px solid #e0e8f0">
-                    <div style="font-size:.8rem;color:#555">
-                        <i class="bi bi-file-earmark me-1"></i>
-                        {{ $dokumen->nama_file_asli }}
-                        <span class="ms-2 text-muted">({{ $dokumen->ukuranFormat() }})</span>
-                    </div>
-                    <div style="font-size:.75rem;color:#888;margin-top:2px">
-                        Diupload: {{ $dokumen->created_at->format('d M Y, H:i') }}
-                    </div>
-
-                    {{-- Catatan penolakan --}}
-                    @if($status === 'ditolak' && $dokumen->keterangan)
-                    <div class="mt-2 p-2 rounded" style="background:#fff5f5;border:1px solid #fcc">
-                        <small style="color:#c0392b">
-                            <i class="bi bi-exclamation-circle me-1"></i>
-                            <strong>Alasan ditolak:</strong> {{ $dokumen->keterangan }}
-                        </small>
-                    </div>
-                    @endif
-
-                    {{-- Tombol lihat & hapus --}}
-                    <div class="mt-2 d-flex gap-2">
-                        <a href="{{ $dokumen->urlFile() }}" target="_blank"
-                           class="btn btn-sm btn-outline-primary" style="font-size:.78rem">
-                            <i class="bi bi-eye me-1"></i> Lihat File
-                        </a>
-                        @if($status !== 'diterima')
-                        <form action="{{ route('user.dokumen.destroy', [$pendaftaran, $dokumen]) }}"
-                              method="POST"
-                              onsubmit="return confirm('Hapus dokumen ini?')">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-sm btn-outline-danger" style="font-size:.78rem">
-                                <i class="bi bi-trash me-1"></i> Hapus
-                            </button>
-                        </form>
+                    <div class="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
+                        <p class="break-all text-sm font-medium text-slate-800">{{ $dokumen->nama_file_asli }}</p>
+                        <p class="mt-1 text-xs text-slate-500">
+                            {{ $dokumen->ukuranFormat() }} · Diupload {{ $dokumen->created_at->format('d M Y, H:i') }}
+                        </p>
+                        @if($status === 'ditolak' && $dokumen->keterangan)
+                            <p class="mt-3 rounded-md border border-rose-200 bg-rose-50 p-2 text-xs text-rose-700">
+                                <strong>Alasan ditolak:</strong> {{ $dokumen->keterangan }}
+                            </p>
                         @endif
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <a href="{{ $dokumen->urlFile() }}" target="_blank" rel="noopener noreferrer"
+                                class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100">
+                                Preview Dokumen
+                            </a>
+                            @if($status !== 'diterima')
+                                <form action="{{ route('user.dokumen.destroy', [$pendaftaran, $dokumen]) }}" method="POST"
+                                    onsubmit="return confirm('Hapus dokumen ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                        class="inline-flex items-center rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-medium text-rose-700 transition-colors hover:bg-rose-50">
+                                        Hapus
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
                     </div>
-                </div>
                 @endif
 
-                {{-- Form Upload (tampil jika belum ada / ditolak) --}}
                 @if($status !== 'diterima')
-                <form action="{{ route('user.dokumen.upload', $pendaftaran) }}"
-                      method="POST"
-                      enctype="multipart/form-data">
-                    @csrf
-                    <input type="hidden" name="jenis_dokumen" value="{{ $jenisKey }}">
-
-                    <div class="mb-2">
-                        <label class="form-label" style="font-size:.82rem">
+                    <form action="{{ route('user.dokumen.upload', $pendaftaran) }}" method="POST" enctype="multipart/form-data" class="mt-4">
+                        @csrf
+                        <input type="hidden" name="jenis_dokumen" value="{{ $jenisKey }}">
+                        <label class="mb-1.5 block text-xs font-medium text-slate-700">
                             {{ $status === 'ditolak' ? 'Upload Ulang Dokumen' : 'Pilih File' }}
-                            <span class="text-muted">(JPG/PNG/PDF, maks 2MB)</span>
+                            <span class="font-normal text-slate-500">(JPG/PNG/PDF, maks 2MB)</span>
                         </label>
-                        <input type="file"
-                               name="file"
-                               class="form-control form-control-sm @error('file') is-invalid @enderror"
-                               accept=".jpg,.jpeg,.png,.pdf"
-                               required>
-                        @error('file')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <button type="submit"
-                            class="btn btn-sm w-100"
-                            style="background:#1a6b3a;color:#fff;font-size:.82rem">
-                        <i class="bi bi-cloud-upload me-1"></i>
-                        {{ $status === 'ditolak' ? 'Upload Ulang' : 'Upload Dokumen' }}
-                    </button>
-                </form>
+                        <input type="file" name="file" accept=".jpg,.jpeg,.png,.pdf" required
+                            class="block w-full rounded-lg border border-slate-300 bg-white text-sm text-slate-700 file:mr-3 file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200 @error('file') border-rose-400 @enderror">
+                        @error('file') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        <button type="submit"
+                            class="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700">
+                            {{ $status === 'ditolak' ? 'Upload Ulang' : 'Upload Dokumen' }}
+                        </button>
+                    </form>
                 @else
-                {{-- Dokumen sudah diterima, tampilkan checkmark --}}
-                <div class="text-center py-2" style="color:#148f77;font-size:.85rem">
-                    <i class="bi bi-check-circle-fill me-1"></i>
-                    Dokumen telah diverifikasi dan diterima
-                </div>
+                    <p class="mt-4 text-center text-sm font-medium text-emerald-700">Dokumen telah diverifikasi dan diterima.</p>
                 @endif
-
-            </div>
-        </div>
+            </section>
+        @endforeach
     </div>
-    @endforeach
-</div>
 
-{{-- Navigasi Lanjut --}}
-<div class="mt-4 d-flex justify-content-between">
-    <a href="{{ route('user.pembayaran.show', $pendaftaran) }}" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Ke Pembayaran
-    </a>
-    <a href="{{ route('user.pendaftaran.status', $pendaftaran) }}" class="btn btn-primary">
-        Lihat Status <i class="bi bi-arrow-right ms-1"></i>
-    </a>
-</div>
-
+    <div class="mt-6 flex flex-col justify-between gap-3 sm:flex-row">
+        <a href="{{ route('user.pembayaran.show', $pendaftaran) }}"
+            class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+            Ke Pembayaran
+        </a>
+        <a href="{{ route('user.pendaftaran.status', $pendaftaran) }}"
+            class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700">
+            Lihat Status
+        </a>
+    </div>
 @endsection

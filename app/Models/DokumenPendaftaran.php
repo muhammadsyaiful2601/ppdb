@@ -40,7 +40,7 @@ class DokumenPendaftaran extends Model
     // ── URL lengkap file ──
     public function urlFile(): string
     {
-        return asset('storage/' . $this->file_path);
+        return route('dokumen.file', $this);
     }
 
     // ── Ukuran file dalam format manusia (KB/MB) ──

@@ -2,219 +2,165 @@
 @section('title', 'Hasil Seleksi')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h5 class="mb-0"><i class="bi bi-trophy me-2"></i>Hasil Seleksi</h5>
-        <small class="text-muted">{{ $pendaftaran->nama_siswa }} — {{ $pendaftaran->jenjang }} #{{ $pendaftaran->nomor_pendaftaran }}</small>
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Hasil Seleksi</h1>
+            <p class="mt-1 text-sm text-slate-500">{{ $pendaftaran->nama_siswa }} — {{ $pendaftaran->jenjang }} #{{ $pendaftaran->nomor_pendaftaran }}</p>
+        </div>
+        <a href="{{ route('admin.pendaftaran.show', $pendaftaran) }}"
+            class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+            Kembali
+        </a>
     </div>
-    <a href="{{ route('admin.pendaftaran.show', $pendaftaran) }}" class="btn btn-sm btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i> Kembali
-    </a>
-</div>
 
-<div class="row">
-    {{-- Form Penilaian --}}
-    <div class="col-md-7">
-        <div class="card">
-            <div class="card-header">
-                <h6 class="mb-0">Form Penilaian & Keputusan Seleksi</h6>
+    <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-5">
+        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs xl:col-span-3">
+            <div class="border-b border-slate-100 px-5 py-4 sm:px-6">
+                <h2 class="text-base font-semibold text-slate-900">Form Penilaian & Keputusan Seleksi</h2>
             </div>
-            <div class="card-body">
-
+            <div class="p-5 sm:p-6">
                 @if($hasilSeleksi)
-                <div class="alert alert-info d-flex align-items-center">
-                    <i class="bi bi-info-circle me-2"></i>
-                    Hasil seleksi sudah pernah diisi. Simpan ulang untuk memperbarui.
-                    Notifikasi <strong>tidak</strong> akan dikirim ulang otomatis saat update.
-                </div>
+                    <div class="mb-5 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+                        Hasil seleksi sudah pernah diisi. Simpan ulang untuk memperbarui. Notifikasi <strong>tidak</strong> akan dikirim ulang otomatis saat update.
+                    </div>
                 @endif
 
                 <form action="{{ $hasilSeleksi
                     ? route('admin.hasil_seleksi.update', $hasilSeleksi)
-                    : route('admin.hasil_seleksi.store', $pendaftaran) }}"
-                      method="POST">
+                    : route('admin.hasil_seleksi.store', $pendaftaran) }}" method="POST" class="space-y-5">
                     @csrf
                     @if($hasilSeleksi) @method('PUT') @endif
 
-                    {{-- Nilai Tes --}}
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">
-                            Nilai Tes
-                            <small class="text-muted fw-normal">(0 – 100, opsional)</small>
-                        </label>
-                        <div class="row align-items-center">
-                            <div class="col-4">
-                                <input type="number" name="nilai_kuis" id="nilaiKuis"
-                                       class="form-control @error('nilai_kuis') is-invalid @enderror"
-                                       min="0" max="100" step="0.5"
-                                       value="{{ old('nilai_kuis', $hasilSeleksi?->nilai_kuis) }}"
-                                       oninput="hitungNilaiAkhir()">
-                                @error('nilai_kuis') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="nilaiKuis" class="mb-1.5 block text-sm font-medium text-slate-700">
+                                Nilai Tes <span class="font-normal text-slate-500">(0–100, opsional)</span>
+                            </label>
+                            <input type="number" name="nilai_kuis" id="nilaiKuis" min="0" max="100" step="0.5"
+                                value="{{ old('nilai_kuis', $hasilSeleksi?->nilai_kuis) }}" oninput="hitungNilaiAkhir()"
+                                class="w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 @error('nilai_kuis') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20 @enderror">
+                            @error('nilai_kuis') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="nilaiWawancara" class="mb-1.5 block text-sm font-medium text-slate-700">
+                                Nilai Wawancara <span class="font-normal text-slate-500">(0–100, opsional)</span>
+                            </label>
+                            <input type="number" name="nilai_wawancara" id="nilaiWawancara" min="0" max="100" step="0.5"
+                                value="{{ old('nilai_wawancara', $hasilSeleksi?->nilai_wawancara) }}" oninput="hitungNilaiAkhir()"
+                                class="w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:ring-2 @error('nilai_wawancara') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-300 focus:border-emerald-500 focus:ring-emerald-500/20 @enderror">
+                            @error('nilai_wawancara') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                         </div>
                     </div>
 
-                    {{-- Nilai Wawancara --}}
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">
-                            Nilai Wawancara
-                            <small class="text-muted fw-normal">(0 – 100, opsional)</small>
-                        </label>
-                        <input type="number" name="nilai_wawancara" id="nilaiWawancara"
-                               class="form-control @error('nilai_wawancara') is-invalid @enderror"
-                               style="max-width:160px"
-                               min="0" max="100" step="0.5"
-                               value="{{ old('nilai_wawancara', $hasilSeleksi?->nilai_wawancara) }}"
-                               oninput="hitungNilaiAkhir()">
-                        @error('nilai_wawancara') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                    </div>
-
-                    {{-- Nilai Akhir (otomatis) --}}
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Nilai Akhir <small class="text-muted fw-normal">(rata-rata otomatis)</small></label>
-                        <div class="input-group" style="max-width:160px">
-                            <input type="text" id="nilaiAkhirDisplay" class="form-control bg-light fw-bold text-primary"
-                                   value="{{ $hasilSeleksi?->nilai_akhir ?? '-' }}" readonly>
-                            <span class="input-group-text">/ 100</span>
+                    <div class="max-w-xs">
+                        <label for="nilaiAkhirDisplay" class="mb-1.5 block text-sm font-medium text-slate-700">Nilai Akhir <span class="font-normal text-slate-500">(rata-rata otomatis)</span></label>
+                        <div class="flex">
+                            <input type="text" id="nilaiAkhirDisplay" value="{{ $hasilSeleksi?->nilai_akhir ?? '-' }}" readonly
+                                class="min-w-0 flex-1 rounded-l-lg border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm font-semibold text-slate-800">
+                            <span class="inline-flex items-center rounded-r-lg border border-l-0 border-slate-200 bg-slate-50 px-3 text-sm text-slate-500">/ 100</span>
                         </div>
                     </div>
 
-                    <hr>
-
-                    {{-- Keputusan --}}
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Keputusan Seleksi <span class="text-danger">*</span></label>
-                        <div class="row g-2">
-                            <div class="col-6">
-                                <input type="radio" class="btn-check" name="keputusan" id="keputusanLulus"
-                                       value="lulus" {{ old('keputusan', $hasilSeleksi?->keputusan) === 'lulus' ? 'checked' : '' }} required>
-                                <label class="btn btn-outline-success w-100" for="keputusanLulus">
-                                    <i class="bi bi-check-circle me-1"></i> LULUS
+                    <div class="border-t border-slate-100 pt-5">
+                        <fieldset>
+                            <legend class="mb-2 block text-sm font-medium text-slate-700">Keputusan Seleksi <span class="text-rose-600">*</span></legend>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" class="peer sr-only" name="keputusan" value="lulus"
+                                        {{ old('keputusan', $hasilSeleksi?->keputusan) === 'lulus' ? 'checked' : '' }} required>
+                                    <span class="flex justify-center rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition-colors peer-checked:border-emerald-500 peer-checked:bg-emerald-50 peer-checked:text-emerald-700 hover:bg-slate-50">LULUS</span>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" class="peer sr-only" name="keputusan" value="tidak_lulus"
+                                        {{ old('keputusan', $hasilSeleksi?->keputusan) === 'tidak_lulus' ? 'checked' : '' }}>
+                                    <span class="flex justify-center rounded-lg border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition-colors peer-checked:border-rose-500 peer-checked:bg-rose-50 peer-checked:text-rose-700 hover:bg-slate-50">TIDAK LULUS</span>
                                 </label>
                             </div>
-                            <div class="col-6">
-                                <input type="radio" class="btn-check" name="keputusan" id="keputusanTidak"
-                                       value="tidak_lulus" {{ old('keputusan', $hasilSeleksi?->keputusan) === 'tidak_lulus' ? 'checked' : '' }}>
-                                <label class="btn btn-outline-danger w-100" for="keputusanTidak">
-                                    <i class="bi bi-x-circle me-1"></i> TIDAK LULUS
-                                </label>
-                            </div>
-                        </div>
+                        </fieldset>
+                        @error('keputusan') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
-                    {{-- Catatan --}}
-                    <div class="mb-4">
-                        <label class="form-label fw-semibold">Catatan <small class="text-muted fw-normal">(terlihat oleh user)</small></label>
-                        <textarea name="catatan" class="form-control" rows="3"
-                                  placeholder="Contoh: Masya Allah, ananda menunjukkan potensi yang baik...">{{ old('catatan', $hasilSeleksi?->catatan) }}</textarea>
+                    <div>
+                        <label for="catatan" class="mb-1.5 block text-sm font-medium text-slate-700">Catatan <span class="font-normal text-slate-500">(terlihat oleh user)</span></label>
+                        <textarea id="catatan" name="catatan" rows="3" placeholder="Contoh: Ananda menunjukkan potensi yang baik..."
+                            class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">{{ old('catatan', $hasilSeleksi?->catatan) }}</textarea>
+                        @error('catatan') <p class="mt-1.5 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary btn-lg">
-                            <i class="bi bi-save me-1"></i>
-                            {{ $hasilSeleksi ? 'Perbarui Hasil Seleksi' : 'Simpan & Kirim Notifikasi ke User' }}
-                        </button>
-                    </div>
-
+                    <button type="submit"
+                        class="inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700">
+                        {{ $hasilSeleksi ? 'Perbarui Hasil Seleksi' : 'Simpan & Kirim Notifikasi ke User' }}
+                    </button>
                     @if(!$hasilSeleksi)
-                    <p class="text-muted text-center small mt-2">
-                        <i class="bi bi-info-circle me-1"></i>
-                        Notifikasi hasil seleksi akan otomatis terkirim ke user saat pertama kali disimpan.
-                    </p>
+                        <p class="text-center text-xs text-slate-500">Notifikasi hasil seleksi akan otomatis terkirim ke user saat pertama kali disimpan.</p>
                     @endif
                 </form>
             </div>
-        </div>
-    </div>
+        </section>
 
-    {{-- Panel Kanan: Info Siswa & Riwayat --}}
-    <div class="col-md-5">
+        <aside class="space-y-4 xl:col-span-2">
+            <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+                <div class="border-b border-slate-100 px-5 py-4">
+                    <h2 class="text-sm font-semibold text-slate-900">Data Calon Siswa</h2>
+                </div>
+                <dl class="divide-y divide-slate-100 px-5">
+                    <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">Nama</dt><dd class="text-right font-medium text-slate-900">{{ $pendaftaran->nama_siswa }}</dd></div>
+                    <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">Jenjang</dt><dd class="text-right font-medium text-slate-900">{{ $pendaftaran->jenjang }}</dd></div>
+                    <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">Jenis Kelamin</dt><dd class="text-right text-slate-800">{{ $pendaftaran->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</dd></div>
+                    <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">Tanggal Lahir</dt><dd class="text-right text-slate-800">{{ $pendaftaran->tanggal_lahir->format('d M Y') }}</dd></div>
+                    <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">Umur</dt><dd class="text-right text-slate-800">{{ $pendaftaran->umurSiswa() }} tahun</dd></div>
+                    <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">Asal Sekolah</dt><dd class="text-right text-slate-800">{{ $pendaftaran->asal_sekolah ?? '-' }}</dd></div>
+                    <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">Nama Ayah</dt><dd class="text-right text-slate-800">{{ $pendaftaran->nama_ayah }}</dd></div>
+                    <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">Nama Ibu</dt><dd class="text-right text-slate-800">{{ $pendaftaran->nama_ibu }}</dd></div>
+                </dl>
+            </section>
 
-        {{-- Info Siswa --}}
-        <div class="card mb-3">
-            <div class="card-header"><h6 class="mb-0"><i class="bi bi-person me-1"></i> Data Calon Siswa</h6></div>
-            <div class="card-body">
-                <table class="table table-sm table-borderless mb-0">
-                    <tr><td class="text-muted">Nama</td><td><strong>{{ $pendaftaran->nama_siswa }}</strong></td></tr>
-                    <tr><td class="text-muted">Jenjang</td><td><span class="badge bg-primary">{{ $pendaftaran->jenjang }}</span></td></tr>
-                    <tr><td class="text-muted">Jenis Kelamin</td><td>{{ $pendaftaran->jenis_kelamin === 'L' ? 'Laki-laki' : 'Perempuan' }}</td></tr>
-                    <tr><td class="text-muted">Tanggal Lahir</td><td>{{ $pendaftaran->tanggal_lahir->format('d M Y') }}</td></tr>
-                    <tr><td class="text-muted">Umur</td><td><strong>{{ $pendaftaran->umurSiswa() }} tahun</strong></td></tr>
-                    <tr><td class="text-muted">Asal Sekolah</td><td>{{ $pendaftaran->asal_sekolah ?? '-' }}</td></tr>
-                    <tr><td class="text-muted">Nama Ayah</td><td>{{ $pendaftaran->nama_ayah }}</td></tr>
-                    <tr><td class="text-muted">Nama Ibu</td><td>{{ $pendaftaran->nama_ibu }}</td></tr>
-                </table>
-            </div>
-        </div>
-
-        {{-- Status Verifikasi --}}
-        <div class="card mb-3">
-            <div class="card-header"><h6 class="mb-0">Status Berkas</h6></div>
-            <div class="card-body">
-                {{-- Pembayaran --}}
-                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
-                    <span><i class="bi bi-credit-card me-1"></i> Pembayaran</span>
+            <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+                <h2 class="mb-3 text-sm font-semibold text-slate-900">Status Berkas</h2>
+                <div class="flex items-center justify-between gap-3 text-sm">
+                    <span class="text-slate-600">Pembayaran</span>
                     @if($pendaftaran->pembayaran)
-                        @if($pendaftaran->pembayaran->status_verifikasi === 'diterima')
-                            <span class="badge bg-success">✓ Diterima</span>
-                        @elseif($pendaftaran->pembayaran->status_verifikasi === 'ditolak')
-                            <span class="badge bg-danger">✗ Ditolak</span>
-                        @else
-                            <span class="badge bg-warning text-dark">⏳ Menunggu</span>
-                        @endif
+                        @php
+                            $paymentStatus = $pendaftaran->pembayaran->status_verifikasi;
+                            $paymentClass = $paymentStatus === 'diterima' ? 'bg-emerald-50 text-emerald-700' : ($paymentStatus === 'ditolak' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700');
+                        @endphp
+                        <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $paymentClass }}">{{ ucfirst($paymentStatus) }}</span>
                     @else
-                        <span class="badge bg-secondary">Belum Upload</span>
+                        <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">Belum Upload</span>
                     @endif
                 </div>
-            </div>
-        </div>
+            </section>
 
-        {{-- Riwayat Penilaian (jika sudah ada) --}}
-        @if($hasilSeleksi)
-        <div class="card">
-            <div class="card-header"><h6 class="mb-0">Riwayat Penilaian</h6></div>
-            <div class="card-body">
-                <table class="table table-sm table-borderless mb-0">
-                    <tr>
-                        <td class="text-muted">Dinilai oleh</td>
-                        <td>{{ $hasilSeleksi->penilai?->name ?? '-' }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Waktu Penilaian</td>
-                        <td>{{ $hasilSeleksi->dinilai_at?->format('d M Y H:i') ?? '-' }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-muted">Keputusan Lama</td>
-                        <td>
-                            <span class="badge {{ $hasilSeleksi->keputusan === 'lulus' ? 'bg-success' : 'bg-danger' }}">
-                                {{ ucfirst(str_replace('_', ' ', $hasilSeleksi->keputusan)) }}
-                            </span>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-        </div>
-        @endif
+            @if($hasilSeleksi)
+                <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+                    <div class="border-b border-slate-100 px-5 py-4">
+                        <h2 class="text-sm font-semibold text-slate-900">Riwayat Penilaian</h2>
+                    </div>
+                    <dl class="divide-y divide-slate-100 px-5">
+                        <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">Dinilai oleh</dt><dd class="text-right text-slate-800">{{ $hasilSeleksi->penilai?->name ?? '-' }}</dd></div>
+                        <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">Waktu Penilaian</dt><dd class="text-right text-slate-800">{{ $hasilSeleksi->dinilai_at?->format('d M Y H:i') ?? '-' }}</dd></div>
+                        <div class="flex justify-between gap-3 py-3 text-sm"><dt class="text-slate-500">Keputusan Lama</dt><dd class="text-right font-medium text-slate-800">{{ ucfirst(str_replace('_', ' ', $hasilSeleksi->keputusan)) }}</dd></div>
+                    </dl>
+                </section>
+            @endif
+        </aside>
     </div>
-</div>
 
-@push('scripts')
-<script>
-// Hitung nilai akhir otomatis saat input berubah
-function hitungNilaiAkhir() {
-    const kuisEl = document.getElementById('nilaiKuis');
-    const kuis = kuisEl ? parseFloat(kuisEl.value) : NaN;
-    const wawancara = parseFloat(document.getElementById('nilaiWawancara').value);
-    const display = document.getElementById('nilaiAkhirDisplay');
+    @push('scripts')
+        <script>
+            function hitungNilaiAkhir() {
+                const kuis = parseFloat(document.getElementById('nilaiKuis').value);
+                const wawancara = parseFloat(document.getElementById('nilaiWawancara').value);
+                const display = document.getElementById('nilaiAkhirDisplay');
 
-    const values = [kuis, wawancara].filter(v => !isNaN(v));
-    if (values.length === 0) {
-        display.value = '-';
-        return;
-    }
-    const avg = values.reduce((a, b) => a + b, 0) / values.length;
-    display.value = avg.toFixed(2);
-}
-</script>
-@endpush
+                const values = [kuis, wawancara].filter(value => !isNaN(value));
+                if (values.length === 0) {
+                    display.value = '-';
+                    return;
+                }
+
+                display.value = (values.reduce((a, b) => a + b, 0) / values.length).toFixed(2);
+            }
+        </script>
+    @endpush
 @endsection

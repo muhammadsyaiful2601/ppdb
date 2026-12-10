@@ -31,10 +31,7 @@ class KepalaSekolahController extends Controller
             ->get()
             ->groupBy('jenjang');
 
-        // Pengaturan PPDB aktif per jenjang
-        $pengaturans = PengaturanSpmb::aktif()
-            ->get()
-            ->keyBy('jenjang');
+        $pengaturans = PengaturanSpmb::terbaruPerJenjang();
 
         // ── Grafik 1: Pendaftaran per bulan (tahun berjalan) ──
         $grafikBulanan = Pendaftaran::selectRaw(
@@ -117,5 +114,28 @@ class KepalaSekolahController extends Controller
             new PendaftaranExport($jenjang, $status),
             $namaFile
         );
+    }
+
+    public function togglePendaftaran(Request $request, PengaturanSpmb $pengaturan)
+    {
+        abort_unless($request->user()->role === 'kepala_sekolah', 403);
+
+        $request->validate([
+            'is_aktif' => ['required', 'boolean'],
+        ]);
+
+        abort_unless(
+            PengaturanSpmb::terbaruPerJenjang()->get($pengaturan->jenjang)?->is($pengaturan),
+            404
+        );
+
+        $pengaturan->update([
+            'is_aktif' => $request->boolean('is_aktif'),
+        ]);
+
+        return redirect()->route('kepala_sekolah.dashboard')
+            ->with('success', $request->boolean('is_aktif')
+                ? 'Pendaftaran ' . $pengaturan->jenjang . ' berhasil dibuka.'
+                : 'Pendaftaran ' . $pengaturan->jenjang . ' berhasil ditutup.');
     }
 }

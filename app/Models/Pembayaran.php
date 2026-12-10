@@ -36,6 +36,6 @@ class Pembayaran extends \Illuminate\Database\Eloquent\Model
     // ── URL lengkap file bukti pembayaran ──
     public function urlBukti(): string
     {
-        return asset('storage/' . $this->bukti_file);
+        return route('pembayaran.bukti', $this);
     }
 }

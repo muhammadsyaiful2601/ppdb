@@ -1,285 +1,182 @@
 @extends('layouts.app')
 @section('title', 'Dashboard Kepala Sekolah')
 
-@push('styles')
-<style>
-    .stat-card {
-        border-radius: 14px;
-        padding: 20px 24px;
-        border: 0.5px solid #e0e8f0;
-        background: #fff;
-        box-shadow: 0 2px 8px rgba(0,0,0,.05);
-    }
-    .stat-num   { font-size: 2.2rem; font-weight: 700; line-height: 1.1; }
-    .stat-label { font-size: .82rem; color: #6c757d; margin-top: 4px; }
-    .stat-icon  { width: 44px; height: 44px; border-radius: 10px;
-                  display: flex; align-items: center; justify-content: center;
-                  font-size: 1.3rem; }
-    .rekap-card { border-radius: 12px; border: 0.5px solid #e0e8f0; overflow: hidden; }
-    .rekap-header { padding: 12px 20px; font-weight: 600; font-size: .88rem;
-                    background: #f8fafc; border-bottom: 1px solid #e0e8f0; }
-    .readonly-badge {
-        display: inline-flex; align-items: center; gap: 5px;
-        background: #f0f9f5; border: 1px solid #148f77;
-        color: #148f77; font-size: .75rem; font-weight: 600;
-        padding: 3px 10px; border-radius: 20px;
-    }
-</style>
-@endpush
-
 @section('content')
-
-{{-- Header --}}
-<div class="d-flex justify-content-between align-items-start mb-4">
-    <div>
-        <h5 class="mb-1">
-            <i class="bi bi-bar-chart-line me-2" style="color:#1a6b3a"></i>
-            Dashboard Monitoring PPDB
-        </h5>
-        <small class="text-muted">SD IT NURUL UMMAH TIGO JANGKO — Tahun Ajaran {{ date('Y') }}/{{ date('Y')+1 }}</small>
-    </div>
-    <div class="d-flex gap-2 align-items-center">
-        <span class="readonly-badge">
-            <i class="bi bi-eye"></i> Mode Monitoring
-        </span>
-        {{-- Export Excel --}}
-        <a href="{{ route('kepala_sekolah.export') }}"
-           class="btn btn-success btn-sm">
-            <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
-        </a>
-    </div>
-</div>
-
-{{-- Statistik Utama --}}
-<div class="row g-3 mb-4">
-    <div class="col-md-3 col-6">
-        <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="stat-num" style="color:#1a6b3a">
-                        {{ $statistik['total'] }}
-                    </div>
-                    <div class="stat-label">Total Pendaftar</div>
-                </div>
-                <div class="stat-icon" style="background:#e8f8f0">
-                    <i class="bi bi-people-fill" style="color:#1a6b3a"></i>
-                </div>
-            </div>
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+            <p class="text-sm font-medium text-emerald-700">Kepala Sekolah</p>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Dashboard Monitoring PPDB</h1>
+            <p class="mt-1 text-sm text-slate-500">SD IT NURUL UMMAH TIGO JANGKO — Tahun Ajaran {{ date('Y') }}/{{ date('Y') + 1 }}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">Mode Monitoring</span>
+            <a href="{{ route('kepala_sekolah.export') }}"
+                class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700">
+                Export Excel
+            </a>
         </div>
     </div>
-    <div class="col-md-3 col-6">
-        <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="stat-num" style="color:#148f77">
-                        {{ $statistik['lulus'] }}
-                    </div>
-                    <div class="stat-label">Dinyatakan Lulus</div>
-                </div>
-                <div class="stat-icon" style="background:#e8f8f5">
-                    <i class="bi bi-patch-check-fill" style="color:#148f77"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 col-6">
-        <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="stat-num" style="color:#f39c12">
-                        {{ $statistik['proses'] }}
-                    </div>
-                    <div class="stat-label">Sedang Diproses</div>
-                </div>
-                <div class="stat-icon" style="background:#fff8e1">
-                    <i class="bi bi-hourglass-split" style="color:#f39c12"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 col-6">
-        <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="stat-num" style="color:#e74c3c">
-                        {{ $statistik['tidak_lulus'] }}
-                    </div>
-                    <div class="stat-label">Tidak Lulus</div>
-                </div>
-                <div class="stat-icon" style="background:#fdecea">
-                    <i class="bi bi-x-circle-fill" style="color:#e74c3c"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
 
-{{-- Grafik Pendaftaran --}}
-<div class="row g-3 mb-4">
+    <section class="mb-6 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+        <div class="border-b border-slate-100 px-5 py-4">
+            <h2 class="text-base font-semibold text-slate-900">Status Pendaftaran</h2>
+            <p class="mt-1 text-xs text-slate-500">Buka atau tutup pendaftaran untuk mengatur tombol daftar di landing page.</p>
+        </div>
+        <div class="grid gap-3 p-4 sm:grid-cols-2 sm:p-5">
+            @forelse($pengaturans as $jenjang => $pengaturan)
+                <div class="flex flex-col gap-3 rounded-lg border border-slate-200 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-sm font-semibold text-slate-900">{{ $jenjang }}</p>
+                        <p class="mt-1 text-xs text-slate-500">
+                            Tahun ajaran {{ $pengaturan->tahun_ajaran }}
+                            <span class="mx-1">·</span>
+                            Biaya Rp {{ number_format($pengaturan->biaya_pendaftaran, 0, ',', '.') }}
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium {{ $pengaturan->is_aktif ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600' }}">
+                            {{ $pengaturan->is_aktif ? 'Aktif' : 'Nonaktif' }}
+                        </span>
+                        @if(auth()->user()->role === 'kepala_sekolah')
+                            <form action="{{ route('kepala_sekolah.pengaturan.toggle', $pengaturan) }}" method="POST">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="is_aktif" value="{{ $pengaturan->is_aktif ? 0 : 1 }}">
+                                <button type="submit"
+                                    class="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors {{ $pengaturan->is_aktif ? 'border-rose-200 text-rose-700 hover:bg-rose-50' : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50' }}">
+                                    {{ $pengaturan->is_aktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+                </div>
+            @empty
+                <p class="text-sm text-slate-500 sm:col-span-2">Pengaturan pendaftaran belum dibuat. Hubungi Admin untuk menambahkan pengaturan PPDB.</p>
+            @endforelse
+        </div>
+    </section>
 
-    {{-- Grafik Bar: Pendaftaran per Bulan --}}
-    <div class="col-md-8">
-        <div class="rekap-card h-100">
-            <div class="rekap-header d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-bar-chart me-1"></i> Grafik Pendaftaran per Bulan</span>
-                <small class="text-muted fw-normal">Tahun {{ date('Y') }}</small>
+    <div class="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
+        @foreach([
+            ['label' => 'Total Pendaftar', 'value' => $statistik['total'], 'color' => 'text-slate-900', 'accent' => 'border-slate-300'],
+            ['label' => 'Dinyatakan Lulus', 'value' => $statistik['lulus'], 'color' => 'text-emerald-700', 'accent' => 'border-emerald-500'],
+            ['label' => 'Sedang Diproses', 'value' => $statistik['proses'], 'color' => 'text-amber-700', 'accent' => 'border-amber-500'],
+            ['label' => 'Tidak Lulus', 'value' => $statistik['tidak_lulus'], 'color' => 'text-rose-700', 'accent' => 'border-rose-500'],
+        ] as $stat)
+            <article class="rounded-xl border border-slate-200 border-l-4 bg-white p-5 shadow-xs {{ $stat['accent'] }}">
+                <p class="text-sm font-medium text-slate-500">{{ $stat['label'] }}</p>
+                <p class="mt-2 text-3xl font-bold tracking-tight {{ $stat['color'] }}">{{ $stat['value'] }}</p>
+            </article>
+        @endforeach
+    </div>
+
+    <div class="mb-6 grid grid-cols-1 gap-5 xl:grid-cols-5">
+        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs xl:col-span-3">
+            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                <h2 class="text-base font-semibold text-slate-900">Pendaftaran per Bulan</h2>
+                <span class="text-xs text-slate-500">Tahun {{ date('Y') }}</span>
             </div>
-            <div class="p-3">
+            <div class="p-4 sm:p-5">
                 <canvas id="chartBulanan" height="110"></canvas>
             </div>
-        </div>
-    </div>
+        </section>
 
-    {{-- Grafik Donut: Status Pendaftar --}}
-    <div class="col-md-4">
-        <div class="rekap-card h-100">
-            <div class="rekap-header">
-                <i class="bi bi-pie-chart me-1"></i> Proporsi Status Pendaftar
+        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs xl:col-span-2">
+            <div class="border-b border-slate-100 px-5 py-4">
+                <h2 class="text-base font-semibold text-slate-900">Proporsi Status Pendaftar</h2>
             </div>
-            <div class="p-3 d-flex flex-column align-items-center justify-content-center">
-                <canvas id="chartStatus" height="170"></canvas>
-                <div class="mt-3 w-100" style="font-size:.78rem">
+            <div class="flex flex-col items-center p-4 sm:p-5">
+                <div class="w-full max-w-xs"><canvas id="chartStatus" height="170"></canvas></div>
+                <div class="mt-4 w-full space-y-2 text-sm">
                     @forelse($grafikStatus as $st)
-                    <div class="d-flex align-items-center justify-content-between mb-1">
-                        <span class="d-flex align-items-center gap-2">
-                            <span style="width:10px;height:10px;border-radius:50%;display:inline-block;
-                                background:{{ ['draft'=>'#9ca3af','submitted'=>'#0d6efd','review'=>'#f39c12','lulus'=>'#1a6b3a','tidak_lulus'=>'#dc3545'][$st->status] ?? '#aaa' }}">
+                        <div class="flex items-center justify-between">
+                            <span class="flex items-center gap-2 text-slate-600">
+                                <span class="h-2.5 w-2.5 rounded-full" style="background:{{ ['draft'=>'#94a3b8','submitted'=>'#0284c7','review'=>'#f59e0b','lulus'=>'#059669','tidak_lulus'=>'#e11d48'][$st->status] ?? '#64748b' }}"></span>
+                                {{ ucfirst(str_replace('_', ' ', $st->status)) }}
                             </span>
-                            {{ ucfirst(str_replace('_',' ', $st->status)) }}
-                        </span>
-                        <strong>{{ $st->total }}</strong>
-                    </div>
+                            <strong class="text-slate-900">{{ $st->total }}</strong>
+                        </div>
                     @empty
-                    <div class="text-muted text-center">Belum ada data.</div>
+                        <p class="text-center text-sm text-slate-500">Belum ada data.</p>
                     @endforelse
                 </div>
             </div>
-        </div>
+        </section>
     </div>
-</div>
 
-{{-- Rekap per Jenjang --}}
-<div class="row g-3 mb-4">
-    <div class="col-md-8">
-        <div class="rekap-card">
-            <div class="rekap-header">
-                <i class="bi bi-table me-1"></i> Rekap Pendaftaran per Jenjang
+    <div class="mb-6">
+        <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+            <div class="border-b border-slate-100 px-5 py-4">
+                <h2 class="text-base font-semibold text-slate-900">Rekap Pendaftaran per Jenjang</h2>
             </div>
-            <div class="table-responsive">
-                <table class="table table-hover mb-0" style="font-size:.88rem">
-                    <thead style="background:#f8fafc">
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[640px] text-left text-sm">
+                    <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
                         <tr>
-                            <th>Jenjang</th>
-                            <th class="text-center">Total Daftar</th>
-                            <th class="text-center">Lulus</th>
-                            <th class="text-center">Tidak Lulus</th>
-                            <th class="text-center">Proses</th>
-                            <th class="text-center">Draft</th>
+                            <th class="px-4 py-3">Jenjang</th>
+                            <th class="px-4 py-3 text-center">Total Daftar</th>
+                            <th class="px-4 py-3 text-center">Lulus</th>
+                            <th class="px-4 py-3 text-center">Tidak Lulus</th>
+                            <th class="px-4 py-3 text-center">Proses</th>
+                            <th class="px-4 py-3 text-center">Draft</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
                         @foreach(['SDIT'] as $j)
-                        @php
-                            $data   = $perJenjang[$j] ?? collect();
-                            $total  = $data->sum('total');
-                            $lulus  = $data->where('status','lulus')->sum('total');
-                            $tl     = $data->where('status','tidak_lulus')->sum('total');
-                            $proses = $data->whereNotIn('status',['lulus','tidak_lulus','draft'])->sum('total');
-                            $draft  = $data->where('status','draft')->sum('total');
-                        @endphp
-                        <tr>
-                            <td>
-                                <span class="badge"
-                                      style="background:#1a6b3a">
-                                    {{ $j }}
-                                </span>
-                            </td>
-                            <td class="text-center fw-semibold">{{ $total }}</td>
-                            <td class="text-center text-success">{{ $lulus }}</td>
-                            <td class="text-center text-danger">{{ $tl }}</td>
-                            <td class="text-center text-warning">{{ $proses }}</td>
-                            <td class="text-center text-muted">{{ $draft }}</td>
-                        </tr>
+                            @php
+                                $data = $perJenjang[$j] ?? collect();
+                                $total = $data->sum('total');
+                                $lulus = $data->where('status', 'lulus')->sum('total');
+                                $tl = $data->where('status', 'tidak_lulus')->sum('total');
+                                $proses = $data->whereNotIn('status', ['lulus', 'tidak_lulus', 'draft'])->sum('total');
+                                $draft = $data->where('status', 'draft')->sum('total');
+                            @endphp
+                            <tr>
+                                <td class="px-4 py-3"><span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">{{ $j }}</span></td>
+                                <td class="px-4 py-3 text-center font-semibold">{{ $total }}</td>
+                                <td class="px-4 py-3 text-center text-emerald-700">{{ $lulus }}</td>
+                                <td class="px-4 py-3 text-center text-rose-700">{{ $tl }}</td>
+                                <td class="px-4 py-3 text-center text-amber-700">{{ $proses }}</td>
+                                <td class="px-4 py-3 text-center text-slate-500">{{ $draft }}</td>
+                            </tr>
                         @endforeach
                     </tbody>
-                    <tfoot style="background:#f8fafc">
+                    <tfoot class="border-t border-slate-200 bg-slate-50 font-semibold text-slate-900">
                         <tr>
-                            <td class="fw-bold">Total</td>
-                            <td class="text-center fw-bold">{{ $statistik['total'] }}</td>
-                            <td class="text-center fw-bold text-success">{{ $statistik['lulus'] }}</td>
-                            <td class="text-center fw-bold text-danger">{{ $statistik['tidak_lulus'] }}</td>
-                            <td class="text-center fw-bold text-warning">{{ $statistik['proses'] }}</td>
-                            <td class="text-center fw-bold text-muted">{{ $statistik['draft'] }}</td>
+                            <td class="px-4 py-3">Total</td>
+                            <td class="px-4 py-3 text-center">{{ $statistik['total'] }}</td>
+                            <td class="px-4 py-3 text-center text-emerald-700">{{ $statistik['lulus'] }}</td>
+                            <td class="px-4 py-3 text-center text-rose-700">{{ $statistik['tidak_lulus'] }}</td>
+                            <td class="px-4 py-3 text-center text-amber-700">{{ $statistik['proses'] }}</td>
+                            <td class="px-4 py-3 text-center text-slate-500">{{ $statistik['draft'] }}</td>
                         </tr>
                     </tfoot>
                 </table>
             </div>
-        </div>
+        </section>
+        <a href="{{ route('kepala_sekolah.pendaftar') }}"
+            class="mt-4 inline-flex items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50">
+            Lihat Semua Pendaftar
+        </a>
     </div>
 
-    {{-- Status PPDB per Jenjang --}}
-    <div class="col-md-4">
-        <div class="rekap-card h-100">
-            <div class="rekap-header">
-                <i class="bi bi-gear me-1"></i> Status PPDB per Jenjang
-            </div>
-            <div class="p-3">
-                @foreach(['SDIT'] as $j)
-                @php $pen = $pengaturans[$j] ?? null; @endphp
-                <div class="d-flex justify-content-between align-items-center py-2
-                            {{ !$loop->last ? 'border-bottom' : '' }}">
-                    <div>
-                        <div style="font-size:.85rem;font-weight:600">{{ $j }}</div>
-                        @if($pen)
-                        <div style="font-size:.75rem;color:#6c757d">
-                            Biaya: Rp {{ number_format($pen->biaya_pendaftaran,0,',','.') }}
-                        </div>
-                        @endif
-                    </div>
-                    @if($pen)
-                    <span class="badge" style="background:{{ $pen->is_aktif?'#1a6b3a':'#6c757d' }}">
-                        {{ $pen->is_aktif ? 'Dibuka' : 'Ditutup' }}
-                    </span>
-                    @else
-                    <span class="badge bg-secondary">Belum diatur</span>
-                    @endif
-                </div>
-                @endforeach
-
-                <div class="mt-3 pt-2 border-top text-center">
-                    <a href="{{ route('kepala_sekolah.pendaftar') }}"
-                       class="btn btn-outline-primary btn-sm w-100">
-                        <i class="bi bi-list-ul me-1"></i> Lihat Semua Pendaftar
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-{{-- Info read-only --}}
-<div class="alert" style="background:#f0f9f5;border:1px solid #148f77;border-radius:10px;font-size:.83rem">
-    <i class="bi bi-info-circle-fill me-2" style="color:#148f77"></i>
-    <strong>Mode Monitoring:</strong> Anda login sebagai Kepala Sekolah.
-    Anda dapat memantau data dan mengunduh laporan, namun tidak dapat mengubah atau menghapus data pendaftar.
-    Untuk perubahan data, hubungi panitia PPDB.
-</div>
+    <aside class="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3.5 text-sm leading-relaxed text-sky-900">
+        <strong>Mode Monitoring:</strong> Anda login sebagai Kepala Sekolah. Anda dapat memantau data dan mengunduh laporan, namun tidak dapat mengubah atau menghapus data pendaftar. Untuk perubahan data, hubungi panitia PPDB.
+    </aside>
+@endsection
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const bulanLabel = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-
     const dataBulanan = @json(array_values($dataBulanan));
-
-    const statusRaw   = @json($grafikStatus);
-    const statusColor = { draft:'#9ca3af', submitted:'#0d6efd', review:'#f39c12', lulus:'#1a6b3a', tidak_lulus:'#dc3545' };
+    const statusRaw = @json($grafikStatus);
+    const statusColor = { draft:'#94a3b8', submitted:'#0284c7', review:'#f59e0b', lulus:'#059669', tidak_lulus:'#e11d48' };
     const statusLabels = statusRaw.map(s => s.status.replace('_',' ').replace(/\b\w/g, c => c.toUpperCase()));
-    const statusData   = statusRaw.map(s => s.total);
-    const statusColors = statusRaw.map(s => statusColor[s.status] || '#adb5bd');
+    const statusData = statusRaw.map(s => s.total);
+    const statusColors = statusRaw.map(s => statusColor[s.status] || '#64748b');
 
-    // ── Chart 1: Bar — Pendaftaran per Bulan ──
     new Chart(document.getElementById('chartBulanan'), {
         type: 'bar',
         data: {
@@ -287,8 +184,8 @@ document.addEventListener('DOMContentLoaded', function () {
             datasets: [{
                 label: 'Jumlah Pendaftar',
                 data: dataBulanan,
-                backgroundColor: 'rgba(26,107,58,.7)',
-                borderColor: '#1a6b3a',
+                backgroundColor: 'rgba(5,150,105,.7)',
+                borderColor: '#059669',
                 borderWidth: 1,
                 borderRadius: 4,
             }]
@@ -300,14 +197,13 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // ── Chart 2: Donut — Status Pendaftar ──
     new Chart(document.getElementById('chartStatus'), {
         type: 'doughnut',
         data: {
             labels: statusLabels.length ? statusLabels : ['Belum Ada Data'],
             datasets: [{
                 data: statusData.length ? statusData : [0],
-                backgroundColor: statusColors.length ? statusColors : ['#e9ecef'],
+                backgroundColor: statusColors.length ? statusColors : ['#e2e8f0'],
                 borderWidth: 2,
             }]
         },
@@ -317,9 +213,6 @@ document.addEventListener('DOMContentLoaded', function () {
             cutout: '65%',
         }
     });
-
 });
 </script>
 @endpush
-
-@endsection

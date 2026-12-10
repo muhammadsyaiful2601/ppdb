@@ -68,6 +68,6 @@ class ProfilController extends Controller
         $user->save();
 
         return redirect()->route('user.profil.show')
-            ->with('success', '🔐 Password berhasil diperbarui!');
+            ->with('success', 'Password berhasil diperbarui!');
     }
 }
