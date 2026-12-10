@@ -20,6 +20,15 @@
 /public/storage
 /storage/*.key
 /storage/pail
+/bootstrap/cache/*.php
+!/bootstrap/cache/.gitignore
+/storage/app/preview-form-*.html
+/storage/app/public/dokumen/*
+!/storage/app/public/dokumen/.gitignore
+/storage/app/public/pembayaran/*
+!/storage/app/public/pembayaran/.gitignore
+/storage/logs/*.log
+!/storage/logs/.gitignore
 /storage/framework/sessions/*
 !/storage/framework/sessions/.gitignore
 /storage/framework/views/*
