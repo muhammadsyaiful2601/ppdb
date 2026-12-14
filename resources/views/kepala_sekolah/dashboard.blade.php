@@ -5,11 +5,11 @@
     <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
             <p class="text-sm font-medium text-emerald-700">Kepala Sekolah</p>
-            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Dashboard Monitoring PPDB</h1>
+            <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Dashboard PPDB</h1>
             <p class="mt-1 text-sm text-slate-500">SD IT NURUL UMMAH TIGO JANGKO — Tahun Ajaran {{ date('Y') }}/{{ date('Y') + 1 }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">Mode Monitoring</span>
+            <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">Pengelola Jadwal</span>
             <a href="{{ route('kepala_sekolah.export') }}"
                 class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700">
                 Export Excel

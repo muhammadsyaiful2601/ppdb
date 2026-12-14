@@ -56,18 +56,25 @@
         background: #fff;
         border-bottom: 1px solid #e8ecf0;
         padding: 0 2rem;
-        height: 64px;
+        min-height: 64px;
         position: sticky;
         top: 0;
-        z-index: 1000;
+        z-index: 1050;
         box-shadow: 0 1px 12px rgba(0, 0, 0, .05);
+        isolation: isolate;
     }
 
     .navbar-brand {
         display: flex;
         align-items: center;
         gap: 10px;
+        min-width: 0;
         text-decoration: none;
+    }
+
+    /* Tailwind's .collapse utility conflicts with Bootstrap's collapse component. */
+    .navbar .navbar-collapse {
+        visibility: visible;
     }
 
     .brand-logo {
@@ -697,6 +704,89 @@
     }
 
     /* ===== RESPONSIVE ===== */
+    @media (max-width: 1199.98px) {
+        .navbar {
+            padding: 0 1rem;
+        }
+
+        .navbar > .container {
+            flex-wrap: wrap;
+        }
+
+        .navbar-brand {
+            flex: 1 1 auto;
+            max-width: calc(100% - 56px);
+            gap: 8px;
+        }
+
+        .navbar-brand img {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            font-size: clamp(11px, 2.8vw, 14px);
+        }
+
+        .navbar-toggler {
+            flex: 0 0 44px;
+            width: 44px;
+            height: 40px;
+            padding: .4rem;
+            border: 1px solid #d5e0dc !important;
+            border-radius: 10px;
+            background: #f6faf8;
+            box-shadow: none !important;
+        }
+
+        #navMenu {
+            flex-basis: 100%;
+            width: 100%;
+            margin: 0 0 12px;
+            padding: 8px;
+            background: #fff;
+            border: 1px solid #dfe8e2;
+            border-radius: 12px;
+            box-shadow: 0 12px 24px rgba(15, 31, 61, .14);
+        }
+
+        #navMenu .navbar-nav {
+            width: 100%;
+            margin: 0 !important;
+        }
+
+        #navMenu .nav-link {
+            display: block;
+            padding: 10px 12px !important;
+            border-radius: 8px;
+            color: #334155;
+        }
+
+        #navMenu .nav-link:hover,
+        #navMenu .nav-link:focus-visible {
+            background: #f0f7f3;
+            color: var(--primary);
+        }
+
+        #navMenu .d-flex.gap-2 {
+            flex-direction: column;
+            align-items: stretch !important;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #e8ecf0;
+        }
+
+        #navMenu .btn-daftar-nav,
+        #navMenu .btn-masuk {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            min-height: 42px;
+        }
+    }
+
     @media (max-width: 768px) {
         .hero h1 {
             font-size: 28px;
@@ -718,15 +808,20 @@
         .cta-box h2 {
             font-size: 22px;
         }
-
-        .navbar .d-flex.gap-2 {
-            gap: 6px !important;
-        }
     }
 
     @media (max-width: 576px) {
-        .btn-masuk {
-            display: none;
+        .navbar {
+            padding: 0 .5rem;
+        }
+
+        .navbar-toggler {
+            flex-basis: 42px;
+            width: 42px;
+        }
+
+        .brand-name {
+            font-size: clamp(10px, 3.15vw, 12px);
         }
     }
 </style>
@@ -737,7 +832,7 @@
     {{-- ============================================================
      NAVBAR
      ============================================================ --}}
-    <nav class="navbar navbar-expand-lg">
+    <nav class="navbar navbar-expand-xl navbar-light">
         <div class="container">
             <a href="{{ route('landing') }}" class="navbar-brand">
                 <img src="{{ asset('storage/logo.jpeg') }}" alt="Logo SD IT Nurul Ummah Tigo Jangko"
@@ -749,7 +844,8 @@
                 </div>
             </a>
 
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+                aria-controls="navMenu" aria-expanded="false" aria-label="Tampilkan atau sembunyikan menu navigasi">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -772,9 +868,13 @@
                             Daftar Sekarang
                         </a>
                     @endif
+                    @auth
+                        <a href="{{ route('user.dashboard') }}" class="btn-masuk">Dashboard</a>
+                    @else
+                        <a href="{{ route('login') }}" class="btn-masuk">Login</a>
+                    @endauth
                 </div>
             </div>
-            <a href="{{ route('login') }}" class="btn-masuk ms-auto">Login</a>
         </div>
     </nav>
 
@@ -1402,8 +1502,8 @@
         <div class="container">
             <div class="text-center mb-5">
                 <div class="section-label">Timeline</div>
-                <h2 class="section-title">Jadwal PPDB {{ date('Y') }}/{{ date('Y') + 1 }}</h2>
-                <p class="section-sub">Perhatikan jadwal berikut agar tidak melewatkan tahapan penting.</p>
+                <h2 class="section-title">{{ $jadwal['judul'] }} {{ $tahunAjaran }}</h2>
+                <p class="section-sub">{{ $jadwal['deskripsi'] }}</p>
             </div>
 
             <div class="row g-3 mb-4">
@@ -1414,8 +1514,8 @@
                             <div class="jadwal-card">
                                 <div class="jadwal-num">{{ $p->tanggal_buka->format('d') }}</div>
                                 <div class="jadwal-mon">{{ $p->tanggal_buka->translatedFormat('M Y') }}</div>
-                                <div class="jadwal-event">Buka Pendaftaran</div>
-                                <div class="jadwal-detail">Sistem online dibuka</div>
+                                <div class="jadwal-event">{{ $jadwal['buka']['event'] }}</div>
+                                <div class="jadwal-detail">{{ $jadwal['buka']['detail'] }}</div>
                             </div>
                         </div>
                     @endif
@@ -1424,46 +1524,23 @@
                             <div class="jadwal-card">
                                 <div class="jadwal-num">{{ $p->tanggal_tutup->format('d') }}</div>
                                 <div class="jadwal-mon">{{ $p->tanggal_tutup->translatedFormat('M Y') }}</div>
-                                <div class="jadwal-event">Tutup Pendaftaran</div>
-                                <div class="jadwal-detail">Batas upload berkas</div>
+                                <div class="jadwal-event">{{ $jadwal['tutup']['event'] }}</div>
+                                <div class="jadwal-detail">{{ $jadwal['tutup']['detail'] }}</div>
                             </div>
                         </div>
                     @endif
                 @endif
 
-                {{-- Jadwal statis lainnya --}}
-                <div class="col-6 col-md-2">
-                    <div class="jadwal-card">
-                        <div class="jadwal-num">7–10</div>
-                        <div class="jadwal-mon">Apr {{ date('Y') }}</div>
-                        <div class="jadwal-event">Tes & Wawancara hhh</div>
-                        <div class="jadwal-detail">Jadwal via notifikasi</div>
+                @foreach ($jadwal['tahapan'] as $tahapan)
+                    <div class="col-6 col-md-2">
+                        <div class="jadwal-card">
+                            <div class="jadwal-num">{{ $tahapan['angka'] ?? '' }}</div>
+                            <div class="jadwal-mon">{{ $tahapan['bulan'] ?? '' }}</div>
+                            <div class="jadwal-event">{{ $tahapan['event'] ?? '' }}</div>
+                            <div class="jadwal-detail">{{ $tahapan['detail'] ?? '' }}</div>
+                        </div>
                     </div>
-                </div>
-                <div class="col-6 col-md-2">
-                    <div class="jadwal-card">
-                        <div class="jadwal-num">20</div>
-                        <div class="jadwal-mon">Apr {{ date('Y') }}</div>
-                        <div class="jadwal-event">Pengumuman Hasil</div>
-                        <div class="jadwal-detail">Via dashboard</div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-2">
-                    <div class="jadwal-card">
-                        <div class="jadwal-num">1–15</div>
-                        <div class="jadwal-mon">Mei {{ date('Y') }}</div>
-                        <div class="jadwal-event">Daftar Ulang</div>
-                        <div class="jadwal-detail">Khusus yang lulus</div>
-                    </div>
-                </div>
-                <div class="col-6 col-md-2">
-                    <div class="jadwal-card">
-                        <div class="jadwal-num">Jul</div>
-                        <div class="jadwal-mon">{{ date('Y') }}</div>
-                        <div class="jadwal-event">Tahun Ajaran Baru</div>
-                        <div class="jadwal-detail">Belajar dimulai</div>
-                    </div>
-                </div>
+                @endforeach
             </div>
 
             {{-- Biaya per jenjang --}}
@@ -1776,6 +1853,11 @@
                         behavior: 'smooth',
                         block: 'start'
                     });
+
+                    const navMenu = document.getElementById('navMenu');
+                    if (a.closest('#navMenu') && navMenu.classList.contains('show')) {
+                        bootstrap.Collapse.getOrCreateInstance(navMenu).hide();
+                    }
                 }
             });
         });

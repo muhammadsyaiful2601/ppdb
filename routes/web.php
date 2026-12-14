@@ -143,6 +143,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // ── Landing Page ──
     Route::prefix('landing-page')->name('landing-page.')->group(function () {
         Route::get('/',               [LandingPageAdminController::class, 'index'])->name('index');
+        Route::get('/jadwal',         [LandingPageAdminController::class, 'jadwal'])->name('jadwal');
+        Route::put('/jadwal',         [LandingPageAdminController::class, 'updateJadwal'])->name('jadwal.update');
         Route::post('/field',         [LandingPageAdminController::class, 'updateField'])->name('field');
         Route::post('/faq',           [LandingPageAdminController::class, 'updateFaq'])->name('faq');
         Route::post('/syarat',        [LandingPageAdminController::class, 'updateSyarat'])->name('syarat');
@@ -169,5 +171,7 @@ Route::middleware(['auth', 'verified', 'kepala_sekolah'])->prefix('kepala-sekola
     Route::put('/profil', [ProfilKepalaSekolahController::class, 'update'])->name('profil.update');
     Route::put('/profil/password', [ProfilKepalaSekolahController::class, 'updatePassword'])->name('profil.password');
     Route::patch('/pengaturan/{pengaturan}/toggle', [KepalaSekolahController::class, 'togglePendaftaran'])->name('pengaturan.toggle');
+    Route::get('/jadwal-ppdb', [LandingPageAdminController::class, 'jadwal'])->name('jadwal');
+    Route::put('/jadwal-ppdb', [LandingPageAdminController::class, 'updateJadwal'])->name('jadwal.update');
     Route::resource('manajemen-admin', ManajemenAdminController::class)->except(['show']);
 });

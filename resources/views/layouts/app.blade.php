@@ -139,6 +139,14 @@
                         </svg>
                         Pengaturan PPDB
                     </a>
+                    <a href="{{ route('admin.landing-page.jadwal') }}"
+                        class="{{ request()->routeIs('admin.landing-page.jadwal*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}
+                        flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors">
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14H4V6a1 1 0 011-1z"></path>
+                        </svg>
+                        Jadwal Landing Page
+                    </a>
                 {{-- Menu Kepala Sekolah --}}
                 @elseif ($isKepala)
                     <a href="{{ route('kepala_sekolah.dashboard') }}"
@@ -170,6 +178,14 @@
                         </svg>
                         Export Excel
                     </a>
+                    <a href="{{ route('kepala_sekolah.jadwal') }}"
+                        class="{{ request()->routeIs('kepala_sekolah.jadwal*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}
+                        flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors">
+                        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14H4V6a1 1 0 011-1z"></path>
+                        </svg>
+                        Atur Jadwal PPDB
+                    </a>
                     <a href="{{ route('kepala_sekolah.manajemen-admin.index') }}"
                         class="{{ request()->routeIs('kepala_sekolah.manajemen-admin.*') ? 'bg-emerald-50 text-emerald-700 font-medium' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}
                         flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-colors">
@@ -188,7 +204,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round"
                                     d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                             </svg>
-                            Mode Monitoring — tidak dapat mengubah data
+                            Jadwal PPDB dapat dikelola di sini; data pendaftar tetap read-only
                         </div>
                     </div>
 
